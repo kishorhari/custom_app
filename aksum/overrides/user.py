@@ -34,7 +34,6 @@ from frappe.twofactor import (
 )
 
 
-
 class User(User):
     def on_update(self):
         # clear new password
@@ -107,7 +106,7 @@ def sign_up(
 
     if register_as == "Buyer":
         register_as = "Customer"
- 
+
     user = frappe.db.get("User", {"email": email})
     if user:
         if user.enabled and user.email_otp_verified:
@@ -179,11 +178,6 @@ def sign_up(
         frappe.db.commit()
         update_password(user.name, pwd)
         frappe.db.commit()
-
-        # set default signup role as per Portal Settings
-        default_role = frappe.db.get_value("Portal Settings", None, "default_role")
-        if default_role:
-            user.add_roles(default_role)
 
         authenticate_for_2factor(user.name, email)
 
@@ -470,7 +464,7 @@ def create_contact(user, ignore_links=False, ignore_mandatory=False):
                 "last_name": user.last_name,
                 "user": user.name,
                 "gender": user.gender,
-                "company_name":user.flags.company_name
+                "company_name": user.flags.company_name,
             }
         )
 
