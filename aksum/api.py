@@ -1300,7 +1300,7 @@ def get_parent_chain(parent, chain=[]):
 def get_all_categories():
     try:
         categories = frappe.get_all(
-            "Item Group", filters={"name": ["!=", "All Item Groups"]}, pluck="name"
+            "Item Group", filters={"parent_item_group": "All Item Groups"}, pluck="name"
         )
         return {"status": "success", "message": {"categories": categories}}
     except:
