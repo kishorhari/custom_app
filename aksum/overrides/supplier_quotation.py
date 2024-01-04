@@ -1,0 +1,100 @@
+import frappe
+from frappe.model.mapper import get_mapped_doc
+
+
+@frappe.whitelist()
+def get_journey(doctype, docname):
+
+    res = {
+        "Opportunity": [],
+        "Request for Quotation": [],
+        "Supplier Quotation": [],
+        "Quotation": [],
+        "Sales Order": [],
+        "Purchase Order": [],
+        "Purchase Invoice": [],
+        "Sales Invoice": []
+    }
+    rfq = []
+    sq = [docname]
+    q = []
+    so = []
+    po = []
+    pi = []
+    si = []
+
+    res["Supplier Quotation"] = sq
+
+    q = frappe.get_all("Quotation", filters={
+            "supplier_quotation": ["in", sq]
+        }, pluck="name")
+    q = list(set(q))
+    res["Quotation"] = q
+
+    po = frappe.get_all("Purchase Order Item", {"supplier_quotation": ["in", sq]}, pluck="parent")
+    po = list(set(po))
+    res["Purchase Order"] = po
+
+    if q:
+        so = frappe.get_all("Sales Order Item", {"prevdoc_docname": ["in", q]}, pluck="parent")
+        so = list(set(so))
+        res["Sales Order"] = so
+
+    if so:
+        po = frappe.get_all("Purchase Order Item", {"sales_order": ["in", so]}, pluck="parent")
+        po = list(set(po))
+        res["Purchase Order"] += po
+    
+    if po:
+        pi = frappe.get_all("Purchase Invoice Item", {"purchase_order": ["in", po]}, pluck="parent")
+        pi = list(set(pi))
+        res["Purchase Invoice"] = pi
+    
+    if pi:
+        si = frappe.get_all("Sales Invoice", {"custom_purchase_invoice": ["in", pi]}, pluck="name")
+        si = list(set(si))
+        res["Sales Invoice"] = si
+
+    rfq = frappe.get_all("Supplier Quotation Item", filters={
+        "parent": docname
+    } , pluck="request_for_quotation")
+    rfq = list(set(rfq))
+    res["Request for Quotation"] = rfq
+    
+    if rfq:
+        res["Opportunity"] = []
+        for r in rfq:
+            op = frappe.get_value("Request for Quotation", r, "opportunity")
+            res["Opportunity"].append(op)
+
+    return res
+
+
+@frappe.whitelist()
+def make_quotation(source_name, target_doc=None):
+	doclist = get_mapped_doc(
+		"Supplier Quotation",
+		source_name,
+		{
+			"Supplier Quotation": {
+				"doctype": "Quotation",
+				"field_map": {
+					"name": "supplier_quotation",
+				},
+			},
+			"Supplier Quotation Item": {
+				"doctype": "Quotation Item",
+				"condition": lambda doc: frappe.db.get_value("Item", doc.item_code, "is_sales_item") == 1,
+				"add_if_empty": True,
+			},
+		},
+		target_doc,
+	)
+
+	rfq = frappe.get_all("Supplier Quotation Item", filters={"parent": source_name}, pluck="request_for_quotation")
+	opp = None
+	if rfq:
+		opp = frappe.get_value("Request for Quotation", rfq[0], "opportunity")
+		if opp:
+			doclist.party_name = frappe.get_value("Opportunity", opp, "party_name")
+	return doclist
