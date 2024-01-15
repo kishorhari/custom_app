@@ -90,7 +90,15 @@ class User(User):
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def sign_up(
-    register_as, company_name, full_name, email, pwd, phone, otp=None, tmp_id=None
+    register_as,
+    company_name,
+    full_name,
+    email,
+    pwd,
+    phone,
+    otp=None,
+    tmp_id=None,
+    fcm_token=None,
 ):
     # TODO create customer/supplier
     if is_signup_disabled():
@@ -133,6 +141,7 @@ def sign_up(
                 frappe.db.set_value(
                     "User", user.name, "email_otp_verified", 1, update_modified=False
                 )
+                save_device_id(user.name, fcm_token)
                 res = generate_keys(user.name)
                 res = add_user_details(res, user)
                 frappe.local.response.http_status_code = 200
@@ -183,7 +192,7 @@ def sign_up(
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-def login(email, phone=None, pwd=None, otp=None, tmp_id=None):
+def login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
     if email:
         user = frappe.db.get("User", {"email": email, "enabled": 1})
     elif phone:
@@ -210,6 +219,7 @@ def login(email, phone=None, pwd=None, otp=None, tmp_id=None):
             frappe.db.set_value(
                 "User", user.name, "email_otp_verified", 1, update_modified=False
             )
+            save_device_id(user.name, fcm_token)
             res = generate_keys(user.name)
             res = add_user_details(res, user)
             frappe.local.response.http_status_code = 200
@@ -226,6 +236,7 @@ def login(email, phone=None, pwd=None, otp=None, tmp_id=None):
                 authenticate_for_2factor(user.name, email, phone)
                 frappe.local.response.http_status_code = 411
                 return
+            save_device_id(user.name, fcm_token)
             res = generate_keys(user.name)
             res = add_user_details(res, user)
             frappe.local.response.http_status_code = 200
@@ -236,7 +247,7 @@ def login(email, phone=None, pwd=None, otp=None, tmp_id=None):
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-def reset_password(email, phone=None, pwd=None, otp=None, tmp_id=None):
+def reset_password(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
     if email:
         user = frappe.db.get("User", {"email": email, "enabled": 1})
     elif phone:
@@ -249,6 +260,7 @@ def reset_password(email, phone=None, pwd=None, otp=None, tmp_id=None):
             if confirm_otp_token(otp, tmp_id, phone):
                 update_password(user.name, pwd)
                 frappe.db.commit()
+                save_device_id(user.name, fcm_token)
                 res = generate_keys(user.name)
                 res = add_user_details(res, user)
                 frappe.local.response.http_status_code = 200
@@ -336,6 +348,29 @@ def generate_keys(user):
     user_details.save(ignore_permissions=True)
 
     return {"api_key": user_details.api_key, "api_secret": api_secret}
+
+
+def save_device_id(user, device_id):
+    ids = frappe.get_all(
+        "User Device",
+        filters={"user": user},
+        fields=["name", "device_id"],
+        order_by="modified desc",
+    )
+    if ids and len(ids):
+        if ids[0].get("device_id") != device_id:
+            frappe.db.set_value(
+                "User Device",
+                ids[0].get("name"),
+                "device_id",
+                device_id,
+                update_modified=True,
+            )
+    else:
+        frappe.get_doc(
+            {"doctype": "User Device", "user": user, "device_id": device_id}
+        ).insert(ignore_permissions=True)
+    frappe.db.commit()
 
 
 def confirm_otp_token(otp=None, tmp_id=None, phone=False):

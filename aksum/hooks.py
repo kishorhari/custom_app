@@ -128,7 +128,8 @@ override_doctype_class = {
     "Sales Order": "aksum.overrides.sales_order.CustomSalesOrder",
     "Purchase Invoice": "aksum.overrides.purchase_invoice.CustomPurchaseInvoice",
     "Sales Invoice": "aksum.overrides.sales_invoice.CustomSalesInvoice",
-    "User": "aksum.overrides.user.User"
+    "User": "aksum.overrides.user.User",
+    "Notification": "aksum.overrides.notification.CustomNotification"
 }
 
 # Document Events
