@@ -20,7 +20,7 @@ class CustomNotification(Notification):
             if self.channel == "Firebase Notification":
                 self.send_firebase_notification(doc, context)
             else:
-                super().send()
+                super().send(doc)
 
         except Exception:
             frappe.log_error(
@@ -62,16 +62,21 @@ class CustomNotification(Notification):
                 )
 
     def send_firebase_notification(self, doc, context):
+        fcm_settings = frappe.get_single("FCM Notification Settings")
+        if not fcm_settings.enabled:
+            return
         subject = self.subject
         if "{" in subject:
             subject = frappe.render_template(self.subject, context)
 
-        # attachments = self.get_attachment(doc)
-
         message = frappe.render_template(self.message, context)
-        data = {"doctype": doc.get("doctype"), "docname": doc.get("docname")}
+        data = {"doctype": doc.get("doctype"), "docname": doc.get("name")}
         device_ids = doc.get_firebase_recipients()
+        if not device_ids:
+            return
         for device_id in device_ids:
+            if not device_id:
+                continue
             enqueue(
                 process_notification,
                 queue="default",
@@ -97,8 +102,7 @@ def process_notification(device_id, title, message, data):
         title = convert_message(title)
 
     fcm_settings = frappe.get_single("FCM Notification Settings")
-    if not fcm_settings.enabled:
-        return
+
     url = fcm_settings.api_url
     body = {
         "to": device_id,
@@ -118,3 +122,43 @@ def process_notification(device_id, title, message, data):
         },
     )
     frappe.log_error(req.text)
+    if req.status_code not in [200, "200"]:
+        frappe.log_error(
+            title="Firebase Notification Error",
+            message=f"Firebase Notification failed for \n{body} \n\n{req.json()}",
+        )
+    else:
+        frappe.log_error(
+            title="Firebase Notification Success",
+            message=f"Firebase Notification sent for \n{body} \n\n{req.json()}",
+        )
+
+
+def get_device_id(party, party_name):
+    users = frappe.db.sql(
+        f"""
+		select `tabContact`.user from `tabContact`, `tabDynamic Link`
+			where `tabContact`.name = `tabDynamic Link`.parent and `tabDynamic Link`.link_name = '{party_name}'
+			and `tabDynamic Link`.link_doctype = '{party}' order by `tabContact`.modified desc
+		""",
+        as_dict=1,
+    )
+    if len(users) > 1:
+        frappe.log_error(
+            title="Multiple users for a party",
+            message=f"Multiple users found for {party} - {party_name}\n {users}",
+        )
+    if users:
+        id_list = frappe.get_all(
+            "User Device",
+            filters={"user": users[0].get("user")},
+            pluck="device_id",
+            order_by="modified desc",
+        )
+        if len(id_list) > 1:
+            frappe.log_error(
+                title="Multiple device id for a user",
+                message=f"Multiple device id found for {users[0]}\n {id_list}",
+            )
+        return id_list[0] if id_list else None
+    return None
