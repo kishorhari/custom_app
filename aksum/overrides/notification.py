@@ -70,7 +70,11 @@ class CustomNotification(Notification):
             subject = frappe.render_template(self.subject, context)
 
         message = frappe.render_template(self.message, context)
-        data = {"doctype": doc.get("doctype"), "docname": doc.get("name")}
+        data = {
+            "doctype": doc.get("doctype"),
+            "docname": doc.get("name"),
+            "page": "My Accounts",
+        }
         device_ids = doc.get_firebase_recipients()
         if not device_ids:
             return
