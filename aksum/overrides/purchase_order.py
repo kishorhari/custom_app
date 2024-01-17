@@ -1,8 +1,18 @@
 import frappe
+from .notification import get_device_id
+from erpnext.buying.doctype.purchase_order.purchase_order import PurchaseOrder
+
+
+class CustomPurchaseOrder(PurchaseOrder):
+    def get_firebase_recipients(self):
+        recipients = []
+        if self.supplier:
+            recipients.append(get_device_id("Supplier", self.supplier))
+        return recipients
+
 
 @frappe.whitelist()
 def get_journey(doctype, docname):
-
     res = {
         "Opportunity": [],
         "Request for Quotation": [],
@@ -11,7 +21,7 @@ def get_journey(doctype, docname):
         "Sales Order": [],
         "Purchase Order": [],
         "Purchase Invoice": [],
-        "Sales Invoice": []
+        "Sales Invoice": [],
     }
     rfq = []
     sq = []
@@ -22,14 +32,18 @@ def get_journey(doctype, docname):
     si = []
 
     res["Purchase Order"] = po
-    
+
     if po:
-        pi = frappe.get_all("Purchase Invoice Item", {"purchase_order": ["in", po]}, pluck="parent")
+        pi = frappe.get_all(
+            "Purchase Invoice Item", {"purchase_order": ["in", po]}, pluck="parent"
+        )
         pi = list(set(pi))
         res["Purchase Invoice"] = pi
-    
+
     if pi:
-        si = frappe.get_all("Sales Invoice", {"custom_purchase_invoice": ["in", pi]}, pluck="name")
+        si = frappe.get_all(
+            "Sales Invoice", {"custom_purchase_invoice": ["in", pi]}, pluck="name"
+        )
         si = list(set(si))
         res["Sales Invoice"] = si
 
@@ -59,13 +73,15 @@ def get_journey(doctype, docname):
     if sq:
         res["Supplier Quotation"] = sq
 
-        rfq = frappe.get_all("Supplier Quotation Item", filters={
-            "parent": ["in", sq]
-        } , pluck="request_for_quotation")
+        rfq = frappe.get_all(
+            "Supplier Quotation Item",
+            filters={"parent": ["in", sq]},
+            pluck="request_for_quotation",
+        )
 
         rfq = list(set(rfq))
         res["Request for Quotation"] = rfq
-    
+
     if rfq:
         res["Opportunity"] = []
         for r in rfq:

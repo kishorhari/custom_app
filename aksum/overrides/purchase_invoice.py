@@ -4,6 +4,8 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt
 from frappe.desk.form.load import get_attachments
 from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import PurchaseInvoice
+from .notification import get_device_id
+
 
 def get_permission_query_conditions(user):
     if not user:
@@ -171,3 +173,9 @@ class CustomPurchaseInvoice(PurchaseInvoice):
         if not get_attachments("Purchase Invoice", self.name):
             frappe.throw("Please attach relevant document before submitting.")
         frappe.get_doc("Assignment Rule", "Purchase Invoice").do_assignment(doc=self.as_dict())
+
+    def get_firebase_recipients(self):
+        recipients = []
+        if self.supplier:
+            recipients.append(get_device_id("Supplier", self.supplier))
+        return recipients

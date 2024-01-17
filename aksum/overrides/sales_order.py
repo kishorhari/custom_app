@@ -4,6 +4,7 @@ from frappe import _
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt, getdate, nowdate
 from frappe.desk.form.load import get_attachments
+from .notification import get_device_id
 
 
 def get_permission_query_conditions(user):
@@ -106,6 +107,11 @@ class CustomSalesOrder(SalesOrder):
             frappe.throw("Please attach relevant document before submitting.")
         frappe.get_doc("Assignment Rule", "Sales Order").do_assignment(doc=self.as_dict())
 
+    def get_firebase_recipients(self):
+        recipients = []
+        if self.customer:
+            recipients.append(get_device_id("Customer", self.customer))
+        return recipients
 
 @frappe.whitelist()
 def make_purchase_order(source_name, target_doc=None):

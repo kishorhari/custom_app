@@ -131,7 +131,9 @@ override_doctype_class = {
     "User": "aksum.overrides.user.User",
     "Notification": "aksum.overrides.notification.CustomNotification",
     "Opportunity": "aksum.overrides.opportunity.CustomOpportunity",
-    "Request for Quotation": "aksum.overrides.request_for_quotation.CustomRequestforQuotation"
+    "Request for Quotation": "aksum.overrides.request_for_quotation.CustomRequestforQuotation",
+    "Supplier Quotation": "aksum.overrides.supplier_quotation.CustomSupplierQuotation",
+    "Purchase Order": "aksum.overrides.purchase_order.CustomPurchaseOrder",
 }
 
 # Document Events
