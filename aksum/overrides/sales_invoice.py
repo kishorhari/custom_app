@@ -1,6 +1,7 @@
 import frappe
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 from frappe.desk.form.load import get_attachments
+from .notification import get_device_id
 
 
 def get_permission_query_conditions(user):
@@ -104,3 +105,9 @@ class CustomSalesInvoice(SalesInvoice):
         if not get_attachments("Sales Invoice", self.name):
             frappe.throw("Please attach relevant document before submitting.")
         frappe.get_doc("Assignment Rule", "Sales Invoice").do_assignment(doc=self.as_dict())
+    
+    def get_firebase_recipients(self):
+        recipients = []
+        if self.customer:
+            recipients.append(get_device_id("Customer", self.customer))
+        return recipients
