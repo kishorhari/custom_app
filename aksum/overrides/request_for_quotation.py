@@ -1,4 +1,15 @@
 import frappe
+from .notification import get_device_id
+from erpnext.buying.doctype.request_for_quotation.request_for_quotation import RequestforQuotation
+
+
+class CustomRequestforQuotation(RequestforQuotation):
+    def get_firebase_recipients(self):
+        recipients = []
+        for supplier in self.suppliers:
+            recipients.append(get_device_id("Supplier", supplier.supplier))
+        return recipients
+
 
 @frappe.whitelist()
 def get_journey(doctype, docname):
