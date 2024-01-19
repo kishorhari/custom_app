@@ -229,7 +229,7 @@ def login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
             return {"status": "error", "message": "Otp verification failed"}
 
     elif (email or phone) and pwd:
-        if authenticate(user=email, pwd=pwd):
+        if authenticate(user=user.name, pwd=pwd):
             # check if verified or not
             if not user.email_otp_verified:
                 # return error code 411 and trigger otp
@@ -297,22 +297,18 @@ def change_password(old_password, new_password, confirm_password):
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
         if user:
-            email = user.email
-            if email:
-                if authenticate(user=email, pwd=old_password):
-                    update_password(user.name, new_password)
-                    frappe.db.commit()
-                    frappe.local.response.http_status_code = 200
-                    return {
-                        "status": "success",
-                        "message": "Password changed successfully",
-                    }
-                else:
-                    frappe.local.response.http_status_code = 400
-                    return {"status": "error", "message": "Wrong password"}
+            if authenticate(user=user.name, pwd=old_password):
+                update_password(user.name, new_password)
+                frappe.db.commit()
+                frappe.local.response.http_status_code = 200
+                return {
+                    "status": "success",
+                    "message": "Password changed successfully",
+                }
             else:
-                frappe.local.response.http_status_code = 500
-                return {"status": "error", "message": "An error occurred"}
+                frappe.local.response.http_status_code = 400
+                return {"status": "error", "message": "Wrong password"}
+
         else:
             frappe.local.response.http_status_code = 404
             return {"status": "error", "message": "User not found"}
@@ -601,13 +597,16 @@ def logout():
                 generate_keys(user.get("name"))
 
                 # delete firebase token
-                device_ids = frappe.get_all("User Device", 
-                                        filters={"user": user.get("name")},
-                                        pluck="name", order_by="modified desc")
+                device_ids = frappe.get_all(
+                    "User Device",
+                    filters={"user": user.get("name")},
+                    pluck="name",
+                    order_by="modified desc",
+                )
                 if len(device_ids) > 1:
                     frappe.log_error(
                         title="Multiple device id for a user",
-                        message=f"Multiple device id found for {user.get('name')}\n {device_ids}"
+                        message=f"Multiple device id found for {user.get('name')}\n {device_ids}",
                     )
                 if device_ids:
                     id_doc = frappe.get_doc("User Device", device_ids[0])
@@ -616,7 +615,180 @@ def logout():
                     frappe.db.commit()
                 frappe.local.response.http_status_code = 200
                 return {"status": "success", "message": "Logged out successfully"}
-        
+
     except:
         frappe.local.response.http_status_code = 500
         return {"status": "error", "message": "An unexpected error occurred"}
+
+
+@frappe.whitelist(allow_guest=True)
+def web_login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
+    if email:
+        user = frappe.db.get("User", {"email": email, "enabled": 1})
+    elif phone:
+        user = frappe.db.get("User", {"mobile_no": phone, "enabled": 1})
+
+    if not user:
+        frappe.local.response.http_status_code = 404
+        return {"status": "error", "message": "User not found"}
+
+    if phone and not user.email_otp_verified:
+        frappe.local.response.http_status_code = 412
+        return {"status": "error", "message": "Email verification is pending"}
+
+    if (email or phone) and not pwd and not otp and not tmp_id:
+        authenticate_for_2factor(user.name, email, phone)
+
+    elif (email or phone) and otp and tmp_id:
+        if confirm_otp_token(otp, tmp_id, phone):
+            if phone and not user.email_otp_verified:
+                frappe.local.response.http_status_code = 412
+                return {"status": "error", "message": "Email verification is pending"}
+
+            # mark email_otp_verified
+            frappe.db.set_value(
+                "User", user.name, "email_otp_verified", 1, update_modified=False
+            )
+            save_device_id(user.name, fcm_token)
+            # res = generate_keys(user.name)
+            res = {}
+            login_manager = frappe.auth.LoginManager()
+            login_manager.user = user.name
+            # login_manager.authenticate(user=user.name, pwd=pwd)
+            login_manager.post_login()
+            res = add_user_details(res, user)
+            res["sid"] = frappe.session.sid
+            frappe.local.response.http_status_code = 200
+            return {"status": "success", "message": res}
+        else:
+            frappe.local.response.http_status_code = 400
+            return {"status": "error", "message": "Otp verification failed"}
+
+    elif (email or phone) and pwd:
+        login_manager = frappe.auth.LoginManager()
+        login_manager.authenticate(user=user.name, pwd=pwd)
+        login_manager.post_login()
+        if authenticate(user=email, pwd=pwd):
+            # check if verified or not
+            if not user.email_otp_verified:
+                # return error code 411 and trigger otp
+                authenticate_for_2factor(user.name, email, phone)
+                frappe.local.response.http_status_code = 411
+                return
+            save_device_id(user.name, fcm_token)
+            # res = generate_keys(user.name)
+            res = {}
+            res = add_user_details(res, user)
+            res["sid"] = frappe.session.sid
+            frappe.local.response.http_status_code = 200
+            return {"status": "success", "message": res}
+        else:
+            frappe.local.response.http_status_code = 400
+            return {"status": "error", "message": "Wrong password"}
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def web_signup(
+    register_as,
+    company_name,
+    full_name,
+    email,
+    pwd,
+    phone,
+    otp=None,
+    tmp_id=None,
+    fcm_token=None,
+):
+    # TODO create customer/supplier
+    if is_signup_disabled():
+        frappe.local.response.http_status_code = 400
+        return {"status": "error", "message": "Sign up is disabled"}
+    if not (register_as and company_name and email and pwd and phone):
+        frappe.local.response.http_status_code = 406
+        return {"status": "error", "message": "Mandatory parameters are missing"}
+
+    if register_as not in ["Buyer", "Customer", "Supplier"]:
+        frappe.local.response.http_status_code = 406
+        return {"status": "error", "message": "Mandatory parameters are missing"}
+
+    if register_as == "Buyer":
+        register_as = "Customer"
+
+    user = frappe.db.get("User", {"email": email})
+    if user:
+        if user.enabled and user.email_otp_verified:
+            frappe.local.response.http_status_code = 409
+            return {"status": "error", "message": "User is already registered"}
+        elif (
+            user.enabled
+            and not user.email_otp_verified
+            and (email or phone)
+            and not otp
+            and not tmp_id
+        ):
+            # return with tmp_id
+            authenticate_for_2factor(user.name, email, phone)
+
+        elif (
+            user.enabled
+            and not user.email_otp_verified
+            and (email or phone)
+            and otp
+            and tmp_id
+        ):
+            if confirm_otp_token(otp, tmp_id):
+                frappe.db.set_value(
+                    "User", user.name, "email_otp_verified", 1, update_modified=False
+                )
+                save_device_id(user.name, fcm_token)
+                res = {}
+                login_manager = frappe.auth.LoginManager()
+                login_manager.user = user.name
+                login_manager.post_login()
+                res["sid"] = frappe.session.sid
+                res = add_user_details(res, user)
+                frappe.local.response.http_status_code = 200
+                return {"status": "success", "message": res}
+            else:
+                frappe.local.response.http_status_code = 400
+                return {"status": "error", "message": "Otp verification failed"}
+        else:
+            frappe.local.response.http_status_code = 410
+            return {"status": "error", "message": "User is registered but disabled"}
+    else:
+        if frappe.db.get_creation_count("User", 60) > 300:
+            frappe.local.response.http_status_code = 429
+            return {
+                "status": "error",
+                "message": "Too many users signed up recently, so the registration is disabled. Please try back in an hour",
+            }
+        if frappe.db.get("User", {"mobile_no": phone}):
+            frappe.local.response.http_status_code = 405
+            return {
+                "status": "error",
+                "message": "This mobile is linked with different user",
+            }
+
+        user = frappe.get_doc(
+            {
+                "doctype": "User",
+                "email": email,
+                "first_name": full_name,
+                "enabled": 1,
+                "new_password": pwd,
+                "user_type": "Website User",
+                "mobile_no": phone,
+                "email_otp_verified": 0,
+            }
+        )
+        user.flags.ignore_permissions = True
+        user.flags.ignore_password_policy = True
+        user.flags.app_user = True
+        user.flags.app_user_type = register_as
+        user.flags.company_name = company_name
+        user.insert()
+        frappe.db.commit()
+        update_password(user.name, pwd)
+        frappe.db.commit()
+
+        authenticate_for_2factor(user.name, email)
