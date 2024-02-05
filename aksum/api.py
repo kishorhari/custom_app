@@ -724,7 +724,7 @@ def send_enquiry(products, location):
                         {
                             "item_name": item.get("item_name"),
                             "quantity": item.get("quantity"),
-                            "category": item.get("category")
+                            "category": item.get("category"),
                             # "uom": item_doc.get("stock_uom"),
                         },
                     )
@@ -903,9 +903,11 @@ def get_profile():
                         "message": {
                             "name": user.full_name,
                             "pan": doc.pan,
-                            "company_name": doc.customer_name
-                            if doctype == "Customer"
-                            else doc.supplier_name,
+                            "company_name": (
+                                doc.customer_name
+                                if doctype == "Customer"
+                                else doc.supplier_name
+                            ),
                             "gst": doc.gst,
                             "phone": contact.phone or user.get("mobile_no"),
                             "cin": doc.cin,
@@ -1134,9 +1136,9 @@ def get_item_details(items):
                 {
                     "item_code": item.item_code,
                     "item_name": item.item_name,
-                    "category": item.item_group
-                    if item.item_group != "All Item Groups"
-                    else "",
+                    "category": (
+                        item.item_group if item.item_group != "All Item Groups" else ""
+                    ),
                     # "sub_category": sub_category,
                     "uom": item.stock_uom,
                     # "brand": item.brand,
@@ -1337,3 +1339,78 @@ def get_user():
                             docname = link.link_name
                             break
     return doctype, docname
+
+
+@frappe.whitelist(allow_guest=True)
+def get_all_web_categories():
+    try:
+        categories = frappe.get_all(
+            "Item Group",
+            filters={"parent_item_group": "All Item Groups"},
+            fields=["name", "image", "route"],
+        )
+        for c in categories:
+            if c.get("image"):
+                c["image"] = get_url() + c["image"]
+            if c.get("route"):
+                c["slug"] = c.get("route").split("/")[-1]
+        return {"status": "success", "message": {"categories": categories}}
+    except:
+        return {"status": "error", "message": {"categories": []}}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_web_sub_categories(category):
+    try:
+        categories = frappe.get_all(
+            "Item Group",
+            filters={"parent_item_group": category},
+            fields=["name", "image", "route"],
+        )
+        for c in categories:
+            if c.get("image"):
+                c["image"] = get_url() + c["image"]
+            if c.get("route"):
+                c["slug"] = c.get("route").split("/")[-1]
+
+        return {"status": "success", "message": {"categories": categories}}
+    except:
+        return {"status": "error", "message": {"categories": []}}
+
+
+@frappe.whitelist(allow_guest=True)
+def get_web_ui_resource(type):
+    try:
+        if not frappe.get_single("Web UI Integration").enabled:
+            return
+
+        # add error check for if user not found or contact not found
+        doctype, docname = get_user()
+        filters = {"type": type}
+        if doctype:
+            filters["role"] = doctype
+        resources = frappe.get_all(
+            "Web UI Resource",
+            filters=filters,
+            order_by="idx asc",
+            fields=[
+                "type",
+                "section_name",
+                "title",
+                "description",
+                "image",
+                "url",
+                "target",
+            ],
+        )
+        if resources:
+            for res in resources:
+                res["image"] = (get_url() + res["image"]) if res["image"] else ""
+            return {"status": "success", "message": resources}
+        else:
+            frappe.local.response.http_status_code = 404
+            return {"status": "error", "message": "No such resource found"}
+
+    except:
+        frappe.local.response.http_status_code = 500
+        return {"status": "error", "message": "An error occurred"}
