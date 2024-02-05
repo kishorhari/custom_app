@@ -234,6 +234,6 @@ override_whitelisted_methods = {
 # Authentication and authorization
 # --------------------------------
 
-# auth_hooks = [
-#	"aksum.auth.validate"
-# ]
+auth_hooks = [
+	"aksum.auth.validate"
+]

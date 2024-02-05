@@ -871,51 +871,54 @@ def get_profile():
     if auth:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
-        if user:
-            email = user.email
-            if email:
-                contact = frappe.db.get("Contact", {"email_id": email})
-                if contact:
-                    contact = frappe.get_doc("Contact", contact.name)
-                    for link in contact.links:
-                        if link.link_doctype in ["Customer", "Supplier"]:
-                            doctype = link.link_doctype
-                            docname = link.link_name
-                            break
-                if docname:
-                    saved_address = frappe.get_all(
-                        "Dynamic Link",
-                        filters={
-                            "parenttype": "Address",
-                            "link_doctype": doctype,
-                            "link_name": docname,
-                        },
-                        pluck="parent",
-                    )
-                    address_doc = {}
-                    if saved_address:
-                        address_doc = frappe.get_doc("Address", saved_address[0])
+    else:
+        if frappe.session.user != "Guest":
+            user = frappe.db.get("User", {"name": frappe.session.user})
+    if user:
+        email = user.email
+        if email:
+            contact = frappe.db.get("Contact", {"email_id": email})
+            if contact:
+                contact = frappe.get_doc("Contact", contact.name)
+                for link in contact.links:
+                    if link.link_doctype in ["Customer", "Supplier"]:
+                        doctype = link.link_doctype
+                        docname = link.link_name
+                        break
+            if docname:
+                saved_address = frappe.get_all(
+                    "Dynamic Link",
+                    filters={
+                        "parenttype": "Address",
+                        "link_doctype": doctype,
+                        "link_name": docname,
+                    },
+                    pluck="parent",
+                )
+                address_doc = {}
+                if saved_address:
+                    address_doc = frappe.get_doc("Address", saved_address[0])
 
-                    doc = frappe.get_doc(doctype, docname)
-                    frappe.local.response.http_status_code = 200
-                    return {
-                        "status": "success",
-                        "message": {
-                            "name": user.full_name,
-                            "pan": doc.pan,
-                            "company_name": (
-                                doc.customer_name
-                                if doctype == "Customer"
-                                else doc.supplier_name
-                            ),
-                            "gst": doc.gst,
-                            "phone": contact.phone or user.get("mobile_no"),
-                            "cin": doc.cin,
-                            "email": email,
-                            "turnover": doc.turn_over,
-                            "address": address_doc.get("address_line1"),
-                        },
-                    }
+                doc = frappe.get_doc(doctype, docname)
+                frappe.local.response.http_status_code = 200
+                return {
+                    "status": "success",
+                    "message": {
+                        "name": user.full_name,
+                        "pan": doc.pan,
+                        "company_name": (
+                            doc.customer_name
+                            if doctype == "Customer"
+                            else doc.supplier_name
+                        ),
+                        "gst": doc.gst,
+                        "phone": contact.phone or user.get("mobile_no"),
+                        "cin": doc.cin,
+                        "email": email,
+                        "turnover": doc.turn_over,
+                        "address": address_doc.get("address_line1"),
+                    },
+                }
 
 
 @frappe.whitelist()
@@ -928,72 +931,74 @@ def update_profile(name, pan, company_name, gst, phone, cin, email, turnover, ad
     if auth:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
-        if user:
-            user = frappe.get_doc("User", user.name)
-            if user.full_name != name:
-                user.first_name = name
-                user.save(ignore_permissions=True)
-            email = user.email
-            if email:
-                contact = frappe.db.get("Contact", {"email_id": email})
-                if contact:
-                    contact = frappe.get_doc("Contact", contact.name)
-                for link in contact.links:
-                    if link.link_doctype in ["Customer", "Supplier"]:
-                        doctype = link.link_doctype
-                        docname = link.link_name
-                        break
-                if doctype and docname:
-                    doc = frappe.get_doc(doctype, docname)
-                    for p in params:
-                        if request_params.get(p) and doc.get(p) != request_params.get(
-                            p
-                        ):
-                            doc.set(p, request_params.get(p))
-                    if request_params.get("turnover") and doc.get(
-                        "turn_over"
-                    ) != request_params.get("turnover"):
-                        doc.set("turn_over", request_params.get("turnover"))
-                    if request_params.get("address"):
-                        saved_address = frappe.get_all(
-                            "Dynamic Link",
-                            filters={
-                                "parenttype": "Address",
-                                "link_doctype": doctype,
-                                "link_name": docname,
-                            },
-                            pluck="parent",
+    else:
+        if frappe.session.user != "Guest":
+            user = frappe.db.get("User", {"name": frappe.session.user})
+
+    if user:
+        user = frappe.get_doc("User", user.name)
+        if user.full_name != name:
+            user.first_name = name
+            user.save(ignore_permissions=True)
+        email = user.email
+        if email:
+            contact = frappe.db.get("Contact", {"email_id": email})
+            if contact:
+                contact = frappe.get_doc("Contact", contact.name)
+            for link in contact.links:
+                if link.link_doctype in ["Customer", "Supplier"]:
+                    doctype = link.link_doctype
+                    docname = link.link_name
+                    break
+            if doctype and docname:
+                doc = frappe.get_doc(doctype, docname)
+                for p in params:
+                    if request_params.get(p) and doc.get(p) != request_params.get(p):
+                        doc.set(p, request_params.get(p))
+                if request_params.get("turnover") and doc.get(
+                    "turn_over"
+                ) != request_params.get("turnover"):
+                    doc.set("turn_over", request_params.get("turnover"))
+                if request_params.get("address"):
+                    saved_address = frappe.get_all(
+                        "Dynamic Link",
+                        filters={
+                            "parenttype": "Address",
+                            "link_doctype": doctype,
+                            "link_name": docname,
+                        },
+                        pluck="parent",
+                    )
+                    if saved_address:
+                        address_doc = frappe.get_doc("Address", saved_address[0])
+                        address_doc.address_line1 = request_params.get("address")
+                        address_doc.save(ignore_permissions=True)
+                    else:
+                        address_doc = frappe.get_doc(
+                            {
+                                "doctype": "Address",
+                                "address_title": docname,
+                                "address_type": "Billing",
+                                "address_line1": request_params.get("address"),
+                                "city": "None",
+                            }
                         )
-                        if saved_address:
-                            address_doc = frappe.get_doc("Address", saved_address[0])
-                            address_doc.address_line1 = request_params.get("address")
-                            address_doc.save(ignore_permissions=True)
-                        else:
-                            address_doc = frappe.get_doc(
-                                {
-                                    "doctype": "Address",
-                                    "address_title": docname,
-                                    "address_type": "Billing",
-                                    "address_line1": request_params.get("address"),
-                                    "city": "None",
-                                }
-                            )
-                            address_doc.append(
-                                "links", {"link_doctype": doctype, "link_name": docname}
-                            )
-                            address_doc.save(ignore_permissions=True)
-                        frappe.db.commit()
-                    if doctype == "Supplier":
-                        doc.set("supplier_name", request_params.get("company_name"))
-                    elif doctype == "Customer":
-                        doc.set("customer_name", request_params.get("company_name"))
-                    # TODO should we rename doc.name also ?
-                    doc.save(ignore_permissions=True)
-                    frappe.local.response.http_status_code = 200
-                    return {
-                        "status": "success",
-                        "message": "Profile updated successfully",
-                    }
+                        address_doc.append(
+                            "links", {"link_doctype": doctype, "link_name": docname}
+                        )
+                        address_doc.save(ignore_permissions=True)
+                    frappe.db.commit()
+                if doctype == "Supplier":
+                    doc.set("supplier_name", request_params.get("company_name"))
+                elif doctype == "Customer":
+                    doc.set("customer_name", request_params.get("company_name"))
+                # TODO should we rename doc.name also ?
+                doc.save(ignore_permissions=True)
+                frappe.local.response.http_status_code = 200
+                return {
+                    "status": "success",
+                    "message": "Profile updated successfully",
+                }
 
 
 @frappe.whitelist(allow_guest=True)
@@ -1327,17 +1332,20 @@ def get_user():
     if auth:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
-        if user:
-            email = user.email
-            if email:
-                contact = frappe.db.get("Contact", {"email_id": email})
-                if contact:
-                    contact = frappe.get_doc("Contact", contact.name)
-                    for link in contact.links:
-                        if link.link_doctype in ["Customer", "Supplier"]:
-                            doctype = link.link_doctype
-                            docname = link.link_name
-                            break
+    else:
+        if frappe.session.user != "Guest":
+            user = frappe.db.get("User", {"name": frappe.session.user})
+    if user:
+        email = user.email
+        if email:
+            contact = frappe.db.get("Contact", {"email_id": email})
+            if contact:
+                contact = frappe.get_doc("Contact", contact.name)
+                for link in contact.links:
+                    if link.link_doctype in ["Customer", "Supplier"]:
+                        doctype = link.link_doctype
+                        docname = link.link_name
+                        break
     return doctype, docname
 
 
