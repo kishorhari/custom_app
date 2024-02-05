@@ -296,22 +296,26 @@ def change_password(old_password, new_password, confirm_password):
     if auth:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
-        if user:
-            if authenticate(user=user.name, pwd=old_password):
-                update_password(user.name, new_password)
-                frappe.db.commit()
-                frappe.local.response.http_status_code = 200
-                return {
-                    "status": "success",
-                    "message": "Password changed successfully",
-                }
-            else:
-                frappe.local.response.http_status_code = 400
-                return {"status": "error", "message": "Wrong password"}
+    else:
+        if frappe.session.user != "Guest":
+            user = frappe.db.get("User", {"name": frappe.session.user})
 
+    if user:
+        if authenticate(user=user.name, pwd=old_password):
+            update_password(user.name, new_password)
+            frappe.db.commit()
+            frappe.local.response.http_status_code = 200
+            return {
+                "status": "success",
+                "message": "Password changed successfully",
+            }
         else:
-            frappe.local.response.http_status_code = 404
-            return {"status": "error", "message": "User not found"}
+            frappe.local.response.http_status_code = 400
+            return {"status": "error", "message": "Wrong password"}
+
+    else:
+        frappe.local.response.http_status_code = 404
+        return {"status": "error", "message": "User not found"}
 
 
 def authenticate(user: str = None, pwd: str = None):
@@ -592,29 +596,35 @@ def logout():
         if auth:
             api_key = auth.split(" ")[1].split(":")[0]
             user = frappe.db.get("User", {"api_key": api_key})
-            if user:
-                # reset auth keys
-                generate_keys(user.get("name"))
-
-                # delete firebase token
-                device_ids = frappe.get_all(
-                    "User Device",
-                    filters={"user": user.get("name")},
-                    pluck="name",
-                    order_by="modified desc",
-                )
-                if len(device_ids) > 1:
-                    frappe.log_error(
-                        title="Multiple device id for a user",
-                        message=f"Multiple device id found for {user.get('name')}\n {device_ids}",
-                    )
-                if device_ids:
-                    id_doc = frappe.get_doc("User Device", device_ids[0])
-                    id_doc.device_id = ""
-                    id_doc.save(ignore_permissions=True)
-                    frappe.db.commit()
+        else:
+            if frappe.session.user != "Guest":
+                frappe.local.login_manager.logout(user=frappe.session.user)
                 frappe.local.response.http_status_code = 200
                 return {"status": "success", "message": "Logged out successfully"}
+
+        if user:
+            # reset auth keys
+            generate_keys(user.get("name"))
+
+            # delete firebase token
+            device_ids = frappe.get_all(
+                "User Device",
+                filters={"user": user.get("name")},
+                pluck="name",
+                order_by="modified desc",
+            )
+            if len(device_ids) > 1:
+                frappe.log_error(
+                    title="Multiple device id for a user",
+                    message=f"Multiple device id found for {user.get('name')}\n {device_ids}",
+                )
+            if device_ids:
+                id_doc = frappe.get_doc("User Device", device_ids[0])
+                id_doc.device_id = ""
+                id_doc.save(ignore_permissions=True)
+                frappe.db.commit()
+            frappe.local.response.http_status_code = 200
+            return {"status": "success", "message": "Logged out successfully"}
 
     except:
         frappe.local.response.http_status_code = 500
