@@ -1329,6 +1329,7 @@ def get_user():
     auth = frappe.local.request.headers.get("Authorization")
     doctype = ""
     docname = ""
+    user = None
     if auth:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
