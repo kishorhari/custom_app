@@ -2,6 +2,7 @@ import frappe
 
 
 def validate():
+    form_dict = frappe.local.form_dict
     authorization_header_sid = frappe.get_request_header("sid", str())
     if authorization_header_sid:
         user = frappe.db.sql(
@@ -10,3 +11,4 @@ def validate():
         )
         if user:
             frappe.set_user(user[0].get("user"))
+            frappe.local.form_dict = form_dict
