@@ -11,4 +11,5 @@ def validate():
         )
         if user:
             frappe.set_user(user[0].get("user"))
+            frappe.session.sid = authorization_header_sid
             frappe.local.form_dict = form_dict
