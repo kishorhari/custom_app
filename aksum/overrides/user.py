@@ -802,3 +802,39 @@ def web_signup(
         frappe.db.commit()
 
         authenticate_for_2factor(user.name, email)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def web_reset_password(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
+    if email:
+        user = frappe.db.get("User", {"email": email, "enabled": 1})
+    elif phone:
+        user = frappe.db.get("User", {"mobile_no": phone, "enabled": 1})
+
+    if user:
+        if (email or phone) and not pwd and not otp:
+            authenticate_for_2factor(user.name, email, phone)
+        elif (email or phone) and pwd and otp and tmp_id:
+            if confirm_otp_token(otp, tmp_id, phone):
+                update_password(user.name, pwd)
+                frappe.db.commit()
+                # save_device_id(user.name, fcm_token)
+                # res = generate_keys(user.name)
+                res = {}
+                frappe.local.login_manager.logout(user=frappe.session.user)
+                login_manager = frappe.auth.LoginManager()
+                login_manager.user = user.name
+                login_manager.post_login()
+                res = add_user_details(res, user)
+                res["sid"] = frappe.session.sid
+                frappe.local.response.http_status_code = 200
+                return {"status": "success", "message": res}
+            else:
+                frappe.local.response.http_status_code = 400
+                return {"status": "error", "message": "Otp verification failed"}
+        else:
+            frappe.local.response.http_status_code = 400
+            return {"status": "error", "message": "Received improper request"}
+    else:
+        frappe.local.response.http_status_code = 404
+        return {"status": "error", "message": "User not found"}
