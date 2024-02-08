@@ -870,7 +870,7 @@ def get_profile():
     auth = frappe.local.request.headers.get("Authorization")
     doctype = ""
     docname = ""
-    if auth:
+    if auth and len(auth.split(" ")) == 2:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
     else:
@@ -930,7 +930,7 @@ def update_profile(name, pan, company_name, gst, phone, cin, email, turnover, ad
     docname = ""
     request_params = json.loads(frappe.local.request.data)
     params = ["pan", "company_name", "gst", "phone", "cin", "turnover", "address"]
-    if auth:
+    if auth and len(auth.split(" ")) == 2:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
     else:
@@ -1332,7 +1332,7 @@ def get_user():
     doctype = ""
     docname = ""
     user = None
-    if auth:
+    if auth and len(auth.split(" ")) == 2:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
     else:
