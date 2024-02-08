@@ -293,7 +293,7 @@ def change_password(old_password, new_password, confirm_password):
         return {"status": "error", "message": "Weak password"}
 
     auth = frappe.local.request.headers.get("Authorization")
-    if auth:
+    if auth and len(auth.split(" ")) == 2:
         api_key = auth.split(" ")[1].split(":")[0]
         user = frappe.db.get("User", {"api_key": api_key})
     else:
@@ -593,7 +593,7 @@ def create_customer_supplier(contact, user_type):
 def logout():
     try:
         auth = frappe.local.request.headers.get("Authorization")
-        if auth:
+        if auth and len(auth.split(" ")) == 2:
             api_key = auth.split(" ")[1].split(":")[0]
             user = frappe.db.get("User", {"api_key": api_key})
         else:
