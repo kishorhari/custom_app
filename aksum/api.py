@@ -11,10 +11,7 @@ from frappe.www.printview import get_print_style
 from frappe.utils.pdf import get_pdf
 from frappe.utils.print_format import download_pdf, read_multi_pdf
 from erpnext.accounts.report.general_ledger.general_ledger import execute as get_soa
-from frappe.utils import (
-    get_url,
-    cint
-)
+from frappe.utils import get_url, cint
 from frappe.utils.password import update_password
 from frappe.contacts.doctype.contact.contact import get_default_contact
 
@@ -1046,7 +1043,7 @@ def get_categories(parent="All Item Groups"):
         # always gets child categories
         categories = frappe.get_all(
             "Item Group",
-            filters={"parent_item_group": parent},
+            filters={"parent_item_group": parent, "show_in_website": 1},
             fields=["name", "image"],
         )
         if not categories and parent != "All Item Groups":
@@ -1059,14 +1056,20 @@ def get_categories(parent="All Item Groups"):
                     # get child categories
                     categories = frappe.get_all(
                         "Item Group",
-                        filters={"parent_item_group": "All Item Groups"},
+                        filters={
+                            "parent_item_group": "All Item Groups",
+                            "show_in_website": 1,
+                        },
                         fields=["name", "image"],
                     )
                 else:
                     # get sister categories
                     categories = frappe.get_all(
                         "Item Group",
-                        filters={"parent_item_group": parent_item_group},
+                        filters={
+                            "parent_item_group": parent_item_group,
+                            "show_in_website": 1,
+                        },
                         fields=["name", "image"],
                     )
         for c in categories:
@@ -1236,6 +1239,7 @@ def get_products(category=None, start=0, length=20):
                 filters={
                     "name": ["!=", "All Item Groups"],
                     "parent_item_group": "All Item Groups",
+                    "show_in_website": 1,
                 },
                 fields=["name", "image"],
             )
@@ -1268,7 +1272,9 @@ def get_products(category=None, start=0, length=20):
             categories = get_categories(category)
             products = []
             sub_categories = frappe.get_all(
-                "Item Group", filters={"parent_item_group": category}, pluck="name"
+                "Item Group",
+                filters={"parent_item_group": category, "show_in_website": 1},
+                pluck="name",
             )
             sub_categories.append(category)
             products = frappe.get_all(
@@ -1309,7 +1315,9 @@ def get_parent_chain(parent, chain=[]):
 def get_all_categories():
     try:
         categories = frappe.get_all(
-            "Item Group", filters={"parent_item_group": "All Item Groups"}, pluck="name"
+            "Item Group",
+            filters={"parent_item_group": "All Item Groups", "show_in_website": 1},
+            pluck="name",
         )
         return {"status": "success", "message": {"categories": categories}}
     except:
@@ -1320,7 +1328,9 @@ def get_all_categories():
 def get_sub_categories(category):
     try:
         categories = frappe.get_all(
-            "Item Group", filters={"parent_item_group": category}, pluck="name"
+            "Item Group",
+            filters={"parent_item_group": category, "show_in_website": 1},
+            pluck="name",
         )
         return {"status": "success", "message": {"categories": categories}}
     except:
@@ -1357,7 +1367,7 @@ def get_all_web_categories():
     try:
         categories = frappe.get_all(
             "Item Group",
-            filters={"parent_item_group": "All Item Groups"},
+            filters={"parent_item_group": "All Item Groups", "show_in_website": 1},
             fields=["name", "image", "route"],
         )
         for c in categories:
@@ -1375,7 +1385,7 @@ def get_web_sub_categories(category):
     try:
         categories = frappe.get_all(
             "Item Group",
-            filters={"parent_item_group": category},
+            filters={"parent_item_group": category, "show_in_website": 1},
             fields=["name", "image", "route"],
         )
         for c in categories:
@@ -1427,69 +1437,66 @@ def get_web_ui_resource(type):
         return {"status": "error", "message": "An error occurred"}
 
 
-ALLOWED_MIMETYPES = (
-	"image/png",
-	"image/jpeg",
-	"application/pdf"
-)
+ALLOWED_MIMETYPES = ("image/png", "image/jpeg", "application/pdf")
+
 
 @frappe.whitelist()
 def upload_file():
-	user = None
-	if frappe.session.user == "Guest":
-		if frappe.get_system_settings("allow_guests_to_upload_files"):
-			ignore_permissions = True
-		else:
-			return
-	else:
-		user = frappe.get_doc("User", frappe.session.user)
-		ignore_permissions = False
+    user = None
+    if frappe.session.user == "Guest":
+        if frappe.get_system_settings("allow_guests_to_upload_files"):
+            ignore_permissions = True
+        else:
+            return
+    else:
+        user = frappe.get_doc("User", frappe.session.user)
+        ignore_permissions = False
 
-	files = frappe.request.files
-	is_private = frappe.form_dict.is_private
-	doctype = frappe.form_dict.doctype
-	docname = frappe.form_dict.docname
-	fieldname = frappe.form_dict.fieldname
-	file_url = frappe.form_dict.file_url
-	folder = frappe.form_dict.folder or "Home"
-	method = frappe.form_dict.method
-	filename = frappe.form_dict.file_name
-	content = None
+    files = frappe.request.files
+    is_private = frappe.form_dict.is_private
+    doctype = frappe.form_dict.doctype
+    docname = frappe.form_dict.docname
+    fieldname = frappe.form_dict.fieldname
+    file_url = frappe.form_dict.file_url
+    folder = frappe.form_dict.folder or "Home"
+    method = frappe.form_dict.method
+    filename = frappe.form_dict.file_name
+    content = None
 
-	if "file" in files:
-		file = files["file"]
-		content = file.stream.read()
-		filename = file.filename
+    if "file" in files:
+        file = files["file"]
+        content = file.stream.read()
+        filename = file.filename
 
-	frappe.local.uploaded_file = content
-	frappe.local.uploaded_filename = filename
+    frappe.local.uploaded_file = content
+    frappe.local.uploaded_filename = filename
 
-	if content is not None and (
-		frappe.session.user == "Guest" or (user and not user.has_desk_access())
-	):
-		import mimetypes
+    if content is not None and (
+        frappe.session.user == "Guest" or (user and not user.has_desk_access())
+    ):
+        import mimetypes
 
-		filetype = mimetypes.guess_type(filename)[0]
-		if filetype not in ALLOWED_MIMETYPES:
-			frappe.throw(_("You can only upload JPG, PNG or PDF files."))
+        filetype = mimetypes.guess_type(filename)[0]
+        if filetype not in ALLOWED_MIMETYPES:
+            frappe.throw(_("You can only upload JPG, PNG or PDF files."))
 
-	if method:
-		method = frappe.get_attr(method)
-		is_whitelisted(method)
-		return method()
-	else:
-		ret = frappe.get_doc(
-			{
-				"doctype": "File",
-				"attached_to_doctype": doctype,
-				"attached_to_name": docname,
-				"attached_to_field": fieldname,
-				"folder": folder,
-				"file_name": filename,
-				"file_url": file_url,
-				"is_private": cint(is_private),
-				"content": content,
-			}
-		)
-		ret.save(ignore_permissions=ignore_permissions)
-		return ret
+    if method:
+        method = frappe.get_attr(method)
+        is_whitelisted(method)
+        return method()
+    else:
+        ret = frappe.get_doc(
+            {
+                "doctype": "File",
+                "attached_to_doctype": doctype,
+                "attached_to_name": docname,
+                "attached_to_field": fieldname,
+                "folder": folder,
+                "file_name": filename,
+                "file_url": file_url,
+                "is_private": cint(is_private),
+                "content": content,
+            }
+        )
+        ret.save(ignore_permissions=ignore_permissions)
+        return ret
