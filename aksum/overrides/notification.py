@@ -74,6 +74,7 @@ class CustomNotification(Notification):
             "doctype": doc.get("doctype"),
             "docname": doc.get("name"),
             "page": "My Accounts",
+            "click_action": "FLUTTER_NOTIFICATION_CLICK"
         }
         device_ids = doc.get_firebase_recipients()
         if not device_ids:
