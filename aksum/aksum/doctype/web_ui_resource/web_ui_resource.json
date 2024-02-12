@@ -6,14 +6,19 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "enabled",
   "type",
-  "role",
-  "section_name",
   "title",
-  "description",
-  "image",
+  "role",
   "url",
-  "target"
+  "column_break_bhvwk",
+  "image",
+  "target",
+  "section_name",
+  "date",
+  "reviews",
+  "section_break_hfaur",
+  "description"
  ],
  "fields": [
   {
@@ -61,12 +66,37 @@
    "fieldtype": "Link",
    "label": "Role",
    "options": "Role"
+  },
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "column_break_bhvwk",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "section_break_hfaur",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "reviews",
+   "fieldtype": "Data",
+   "label": "Reviews"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-02-05 12:07:01.146721",
+ "modified": "2024-02-12 14:22:56.416979",
  "modified_by": "Administrator",
  "module": "Aksum",
  "name": "Web UI Resource",

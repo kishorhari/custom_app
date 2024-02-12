@@ -193,6 +193,7 @@ def sign_up(
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
+    user = None
     if email:
         user = frappe.db.get("User", {"email": email, "enabled": 1})
     elif phone:
@@ -632,7 +633,8 @@ def logout():
 
 
 @frappe.whitelist(allow_guest=True)
-def web_login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
+def web_login(email=None, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
+    user = None
     if email:
         user = frappe.db.get("User", {"email": email, "enabled": 1})
     elif phone:
@@ -676,10 +678,9 @@ def web_login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None
 
     elif (email or phone) and pwd:
         login_manager = frappe.auth.LoginManager()
-        login_manager.authenticate(user=user.name, pwd=pwd)
-        login_manager.post_login()
-        if authenticate(user=email, pwd=pwd):
-            # check if verified or not
+        try:
+            login_manager.authenticate(user=user.name, pwd=pwd)
+            login_manager.post_login()
             if not user.email_otp_verified:
                 # return error code 411 and trigger otp
                 authenticate_for_2factor(user.name, email, phone)
@@ -692,7 +693,7 @@ def web_login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None
             res["sid"] = frappe.session.sid
             frappe.local.response.http_status_code = 200
             return {"status": "success", "message": res}
-        else:
+        except:
             frappe.local.response.http_status_code = 400
             return {"status": "error", "message": "Wrong password"}
 
@@ -805,7 +806,9 @@ def web_signup(
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
-def web_reset_password(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
+def web_reset_password(
+    email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None
+):
     if email:
         user = frappe.db.get("User", {"email": email, "enabled": 1})
     elif phone:
