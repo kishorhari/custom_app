@@ -851,7 +851,7 @@ def get_ui_resource(type):
         )
         if resources:
             for res in resources:
-                res["image"] = (get_url() + res["image"]) if res["image"] else ""
+                res["image"] = get_url(res["image"]) if res["image"] else ""
             return {"status": "success", "message": resources}
         else:
             frappe.local.response.http_status_code = 404
@@ -1074,7 +1074,7 @@ def get_categories(parent="All Item Groups"):
                     )
         for c in categories:
             if c["image"]:
-                c["image"] = get_url() + c["image"]
+                c["image"] = get_url(c["image"])
         return categories
     except:
         return []
@@ -1153,7 +1153,7 @@ def get_item_details(items):
                     "uom": item.stock_uom,
                     # "brand": item.brand,
                     # "description": item.description,
-                    "image": (get_url() + item.image) if item.image else "",
+                    "image": get_url(item.image) if item.image else "",
                 }
             )
         return result
@@ -1254,7 +1254,7 @@ def get_products(category=None, start=0, length=20):
             categories = topmost_categories  # + lower_categories
             for c in categories:
                 if c["image"]:
-                    c["image"] = get_url() + c["image"]
+                    c["image"] = get_url(c["image"])
 
             top_products = get_top_products(start, length)
             parent_chain = []
@@ -1372,7 +1372,7 @@ def get_all_web_categories():
         )
         for c in categories:
             if c.get("image"):
-                c["image"] = get_url() + c["image"]
+                c["image"] = get_url(c["image"])
             if c.get("route"):
                 c["slug"] = c.get("route").split("/")[-1]
         return {"status": "success", "message": {"categories": categories}}
@@ -1390,7 +1390,7 @@ def get_web_sub_categories(category):
         )
         for c in categories:
             if c.get("image"):
-                c["image"] = get_url() + c["image"]
+                c["image"] = get_url(c["image"])
             if c.get("route"):
                 c["slug"] = c.get("route").split("/")[-1]
 
@@ -1400,21 +1400,25 @@ def get_web_sub_categories(category):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_web_ui_resource(type):
+def get_web_ui_resource(type=None):
     try:
         if not frappe.get_single("Web UI Integration").enabled:
-            return
+            frappe.local.response.http_status_code = 404
+            return {"status": "error", "message": "No such resource found"}
 
         # add error check for if user not found or contact not found
-        doctype, docname = get_user()
-        filters = {"type": type}
-        if doctype:
-            filters["role"] = doctype
+        # doctype, docname = get_user()
+        filters = {"enabled": 1}
+        if type:
+            filters["type"] = type
+        # if doctype:
+        #     filters["role"] = doctype
         resources = frappe.get_all(
             "Web UI Resource",
             filters=filters,
             order_by="idx asc",
             fields=[
+                "name as id",
                 "type",
                 "section_name",
                 "title",
@@ -1422,12 +1426,20 @@ def get_web_ui_resource(type):
                 "image",
                 "url",
                 "target",
+                "date",
+                "reviews",
             ],
         )
+        data_dict = {}
         if resources:
             for res in resources:
-                res["image"] = (get_url() + res["image"]) if res["image"] else ""
-            return {"status": "success", "message": resources}
+                res["image"] = get_url(res["image"]) if res["image"] else ""
+                if res.get("type"):
+                    if res.get("type") in data_dict:
+                        data_dict[res.get("type")].append(res)
+                    else:
+                        data_dict[res.get("type")] = [res]
+            return {"status": "success", "message": data_dict}
         else:
             frappe.local.response.http_status_code = 404
             return {"status": "error", "message": "No such resource found"}
