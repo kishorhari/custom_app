@@ -14,6 +14,7 @@ from erpnext.accounts.report.general_ledger.general_ledger import execute as get
 from frappe.utils import get_url, cint
 from frappe.utils.password import update_password
 from frappe.contacts.doctype.contact.contact import get_default_contact
+from frappe.email.doctype.email_group.email_group import add_subscribers
 
 
 OPPORTUNITY_FIELDS = [
@@ -1512,3 +1513,113 @@ def upload_file():
         )
         ret.save(ignore_permissions=ignore_permissions)
         return ret
+
+
+@frappe.whitelist(allow_guest=True)
+def subscribe(email, email_group="Website"):
+    try:
+        if not frappe.db.exists("Email Group", email_group):
+            frappe.get_doc({"doctype": "Email Group", "title": email_group}).insert(
+                ignore_permissions=True
+            )
+
+        frappe.flags.ignore_permissions = True
+
+        add_subscribers(email_group, email)
+        frappe.db.commit()
+        frappe.local.response.http_status_code = 200
+        return {
+            "status": "success",
+            "message": "Subscribed to newsletters successfully",
+        }
+
+        # frappe.respond_as_web_page(
+        # 	_("Confirmed"),
+        # 	_("{0} has been successfully added to the Email Group.").format(email),
+        # 	indicator_color="green",
+        # )
+    except:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {"status": "error", "message": "An error occurred"}
+
+
+@frappe.whitelist(allow_guest=True)
+def search_products(txt, start=0, length=20):
+    try:
+        items = frappe.get_all(
+            "Item",
+            pluck="name",
+            filters={"item_name": ("like", f"%{txt}%")},
+            start=start,
+            page_length=length,
+        )
+        items = get_item_details(items)
+        frappe.local.response.http_status_code = 200
+        return {
+            "status": "success",
+            "message": items,
+        }
+    except:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred",
+        }
+
+
+@frappe.whitelist(allow_guest=True)
+def get_brands():
+    try:
+        brands = frappe.get_all("Brand", pluck="brand")
+        frappe.local.response.http_status_code = 200
+        return {
+            "status": "success",
+            "message": brands,
+        }
+    except:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred",
+        }
+
+
+@frappe.whitelist(allow_guest=True)
+def get_web_products(category=None, brand=None, start=0, length=20):
+    try:
+        if start and not isinstance(start, int):
+            frappe.local.response.http_status_code = 400
+            return {"status": "error", "message": "Improper start parameter"}
+        if length and not isinstance(length, int):
+            frappe.local.response.http_status_code = 400
+            return {"status": "error", "message": "Improper length parameter"}
+
+        filters = {}
+        if category:
+            filters["item_group"] = category
+        if brand:
+            filters["brand"] = brand
+
+        items = frappe.get_all(
+            "Item",
+            pluck="name",
+            filters=filters,
+            start=start,
+            page_length=length,
+        )
+        items = get_item_details(items)
+        frappe.local.response.http_status_code = 200
+        return {
+            "status": "success",
+            "message": items,
+        }
+    except:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred",
+        }
