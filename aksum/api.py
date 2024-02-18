@@ -15,6 +15,7 @@ from frappe.utils import get_url, cint
 from frappe.utils.password import update_password
 from frappe.contacts.doctype.contact.contact import get_default_contact
 from frappe.email.doctype.email_group.email_group import add_subscribers
+from frappe.website.utils import cleanup_page_name
 
 
 OPPORTUNITY_FIELDS = [
@@ -1572,7 +1573,14 @@ def search_products(txt, start=0, length=20):
 @frappe.whitelist(allow_guest=True)
 def get_brands():
     try:
-        brands = frappe.get_all("Brand", pluck="brand")
+        brands = frappe.get_all("Brand", fields=["brand"])
+        brands = [
+            {
+                "brand": brand.get("brand"),
+                "slug": cleanup_page_name(brand.get("brand")).replace("_", "-"),
+            }
+            for brand in brands
+        ]
         frappe.local.response.http_status_code = 200
         return {
             "status": "success",
