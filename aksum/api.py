@@ -1596,7 +1596,7 @@ def get_brands():
 
 
 @frappe.whitelist(allow_guest=True)
-def get_web_products(category=None, brand=None, start=0, length=20):
+def get_web_products(category=None, business_line=None, brand=None, start=0, length=20):
     try:
         if start and not isinstance(start, int):
             frappe.local.response.http_status_code = 400
@@ -1610,6 +1610,8 @@ def get_web_products(category=None, brand=None, start=0, length=20):
             filters["item_group"] = category
         if brand:
             filters["brand"] = brand
+        if business_line:
+            filters["business_line"] = business_line
 
         items = frappe.get_all(
             "Item",
@@ -1623,6 +1625,24 @@ def get_web_products(category=None, brand=None, start=0, length=20):
         return {
             "status": "success",
             "message": items,
+        }
+    except:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred",
+        }
+
+
+@frappe.whitelist(allow_guest=True)
+def get_business_lines():
+    try:
+        blines = frappe.get_all("Business Line", fields=["business_line", "slug"])
+        frappe.local.response.http_status_code = 200
+        return {
+            "status": "success",
+            "message": blines,
         }
     except:
         frappe.log_error(message=frappe.get_traceback())
