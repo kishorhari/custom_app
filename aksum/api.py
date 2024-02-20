@@ -1464,7 +1464,7 @@ def upload_file():
             return
     else:
         user = frappe.get_doc("User", frappe.session.user)
-        ignore_permissions = False
+        ignore_permissions = True
 
     files = frappe.request.files
     is_private = frappe.form_dict.is_private
