@@ -853,7 +853,7 @@ def get_ui_resource(type):
         )
         if resources:
             for res in resources:
-                res["image"] = get_url(res["image"]) if res["image"] else ""
+                res["image"] = get_url(res["image"]) if res.get("image") else ""
             return {"status": "success", "message": resources}
         else:
             frappe.local.response.http_status_code = 404
@@ -1075,7 +1075,7 @@ def get_categories(parent="All Item Groups"):
                         fields=["name", "image"],
                     )
         for c in categories:
-            if c["image"]:
+            if c.get("image"):
                 c["image"] = get_url(c["image"])
         return categories
     except:
@@ -1255,7 +1255,7 @@ def get_products(category=None, start=0, length=20):
             # )
             categories = topmost_categories  # + lower_categories
             for c in categories:
-                if c["image"]:
+                if c.get("image"):
                     c["image"] = get_url(c["image"])
 
             top_products = get_top_products(start, length)
@@ -1435,7 +1435,7 @@ def get_web_ui_resource(type=None):
         data_dict = {}
         if resources:
             for res in resources:
-                res["image"] = get_url(res["image"]) if res["image"] else ""
+                res["image"] = get_url(res["image"]) if res.get("image") else ""
                 if res.get("type"):
                     if res.get("type") in data_dict:
                         data_dict[res.get("type")].append(res)
@@ -1573,10 +1573,11 @@ def search_products(txt, start=0, length=20):
 @frappe.whitelist(allow_guest=True)
 def get_brands():
     try:
-        brands = frappe.get_all("Brand", fields=["brand"])
+        brands = frappe.get_all("Brand", fields=["brand", "image"])
         brands = [
             {
                 "brand": brand.get("brand"),
+                "image": get_url(brand["image"]) if brand.get("image") else "",
                 "slug": cleanup_page_name(brand.get("brand")).replace("_", "-"),
             }
             for brand in brands
@@ -1638,7 +1639,9 @@ def get_web_products(category=None, business_line=None, brand=None, start=0, len
 @frappe.whitelist(allow_guest=True)
 def get_business_lines():
     try:
-        blines = frappe.get_all("Business Line", fields=["business_line", "slug"])
+        blines = frappe.get_all("Business Line", fields=["business_line", "slug", "image"])
+        for bline in blines:
+            bline["image"] = get_url(bline["image"]) if bline.get("image") else ""
         frappe.local.response.http_status_code = 200
         return {
             "status": "success",
