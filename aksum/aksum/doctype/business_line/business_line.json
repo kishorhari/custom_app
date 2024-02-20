@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "business_line",
+  "image",
   "slug",
   "description"
  ],
@@ -28,11 +29,16 @@
    "fieldtype": "Data",
    "label": "Business Line",
    "unique": 1
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Image"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-02-19 14:12:40.848919",
+ "modified": "2024-02-20 12:10:13.971239",
  "modified_by": "Administrator",
  "module": "Aksum",
  "name": "Business Line",
