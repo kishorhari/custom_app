@@ -1597,7 +1597,9 @@ def get_brands():
 
 
 @frappe.whitelist(allow_guest=True)
-def get_web_products(category=None, business_line=None, brand=None, start=0, length=20):
+def get_web_products(
+    txt=None, category=None, business_line=None, brand=None, start=0, length=20
+):
     try:
         if start and not isinstance(start, int):
             frappe.local.response.http_status_code = 400
@@ -1607,6 +1609,8 @@ def get_web_products(category=None, business_line=None, brand=None, start=0, len
             return {"status": "error", "message": "Improper length parameter"}
 
         filters = {}
+        if txt:
+            filters["item_name"] = ("like", f"%{txt}%")
         if category:
             filters["item_group"] = category
         if brand:
@@ -1639,7 +1643,9 @@ def get_web_products(category=None, business_line=None, brand=None, start=0, len
 @frappe.whitelist(allow_guest=True)
 def get_business_lines():
     try:
-        blines = frappe.get_all("Business Line", fields=["business_line", "slug", "image"])
+        blines = frappe.get_all(
+            "Business Line", fields=["business_line", "slug", "image"]
+        )
         for bline in blines:
             bline["image"] = get_url(bline["image"]) if bline.get("image") else ""
         frappe.local.response.http_status_code = 200
