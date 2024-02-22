@@ -177,6 +177,12 @@ def update_supplier(name, **kw):
 
 @frappe.whitelist()
 def get_sales_orders(name=None, start=0, length=20, from_date=None, to_date=None):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Sales Order")
+    if data:
+        return data
+    ##############################################
     if start and not isinstance(start, int):
         frappe.local.response.http_status_code = 400
         return {"status": "error", "message": "Improper start parameter"}
@@ -235,6 +241,12 @@ def get_sales_order_pdf(name):
 
 @frappe.whitelist()
 def get_sales_invoices(name=None, start=0, length=20, from_date=None, to_date=None):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Sales Invoice")
+    if data:
+        return data
+    ##############################################
     if start and not isinstance(start, int):
         frappe.local.response.http_status_code = 400
         return {"status": "error", "message": "Improper start parameter"}
@@ -296,6 +308,12 @@ def get_sales_invoice_pdf(name):
 
 @frappe.whitelist()
 def get_quotations(name=None, start=0, length=20, from_date=None, to_date=None):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Quotation")
+    if data:
+        return data
+    ##############################################
     if start and not isinstance(start, int):
         frappe.local.response.http_status_code = 400
         return {"status": "error", "message": "Improper start parameter"}
@@ -354,6 +372,12 @@ def get_quotation_pdf(name):
 
 @frappe.whitelist()
 def get_purchase_orders(name=None, start=0, length=20, from_date=None, to_date=None):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Purchase Order")
+    if data:
+        return data
+    ##############################################
     if start and not isinstance(start, int):
         frappe.local.response.http_status_code = 400
         return {"status": "error", "message": "Improper start parameter"}
@@ -415,6 +439,12 @@ def get_purchase_order_pdf(name):
 
 @frappe.whitelist()
 def get_purchase_invoices(name=None, start=0, length=20, from_date=None, to_date=None):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Purchase Invoice")
+    if data:
+        return data
+    ##############################################
     if start and not isinstance(start, int):
         frappe.local.response.http_status_code = 400
         return {"status": "error", "message": "Improper start parameter"}
@@ -479,6 +509,12 @@ def get_purchase_invoice_pdf(name):
 
 @frappe.whitelist()
 def get_rfqs(name=None, start=0, length=20, from_date=None, to_date=None):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Request for Quotation")
+    if data:
+        return data
+    ##############################################
     if start and not isinstance(start, int):
         frappe.local.response.http_status_code = 400
         return {"status": "error", "message": "Improper start parameter"}
@@ -548,6 +584,13 @@ def get_rfq_pdf(name):
 def get_supplier_quotations(
     name=None, start=0, length=20, from_date=None, to_date=None
 ):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Supplier Quotation")
+    if data:
+        return data
+    ##############################################
+
     # doctype, docname = get_user()
     # if doctype == "Supplier":
     #     return frappe.get_all("Supplier Quotation", {
@@ -619,6 +662,13 @@ def get_supplier_quotation_pdf(name):
 
 @frappe.whitelist()
 def get_opportunities(name=None, start=0, length=20, from_date=None, to_date=None):
+    # adding code for old portal linked with production server
+    # remove after new portal is live
+    data = check_if_satya("Opportunity")
+    if data:
+        return data
+    ##############################################
+
     # doctype, docname = get_user()
     # if doctype == "Customer":
     #     return frappe.get_all("Opportunity", {
@@ -1660,3 +1710,12 @@ def get_business_lines():
             "status": "error",
             "message": "An unexpected error occurred",
         }
+
+
+def check_if_satya(doctype):
+    data = []
+    # if frappe.db.get("User", {"api_key": token})
+    if frappe.session.user == "satya.allaka@aksum.co.in":
+        for doc in frappe.get_list(doctype):
+            data.append(frappe.get_doc(doctype, doc["name"]))
+    return data
