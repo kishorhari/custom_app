@@ -16,7 +16,11 @@ from frappe.utils.password import update_password
 from frappe.contacts.doctype.contact.contact import get_default_contact
 from frappe.email.doctype.email_group.email_group import add_subscribers
 from frappe.website.utils import cleanup_page_name
-
+from aksum.overrides.user import (
+    authenticate_for_2factor,
+    confirm_otp_token,
+    add_user_details,
+)
 
 OPPORTUNITY_FIELDS = [
     "'Opportunity' as doctype",
@@ -1098,6 +1102,21 @@ def get_categories(parent="All Item Groups"):
             filters={"parent_item_group": parent, "show_in_website": 1},
             fields=["name", "image"],
         )
+        if not categories:
+            category_name = frappe.get_all(
+                "Item Group",
+                filters={"route": ("like", f"%/{parent}"), "show_in_website": 1},
+                pluck="name",
+            )
+            if category_name:
+                categories = frappe.get_all(
+                    "Item Group",
+                    filters={
+                        "parent_item_group": category_name[0],
+                        "show_in_website": 1,
+                    },
+                    fields=["name", "image", "route"],
+                )
         if not categories and parent != "All Item Groups":
             parent_doc = frappe.db.get("Item Group", parent)
             parent_item_group = (
@@ -1127,6 +1146,8 @@ def get_categories(parent="All Item Groups"):
         for c in categories:
             if c.get("image"):
                 c["image"] = get_url(c["image"])
+            if c.get("route"):
+                c["slug"] = c.get("route").split("/")[-1]
         return categories
     except:
         return []
@@ -1307,6 +1328,8 @@ def get_products(category=None, start=0, length=20):
             for c in categories:
                 if c.get("image"):
                     c["image"] = get_url(c["image"])
+                if c.get("route"):
+                    c["slug"] = c.get("route").split("/")[-1]
 
             top_products = get_top_products(start, length)
             parent_chain = []
@@ -1440,6 +1463,21 @@ def get_web_sub_categories(category):
             filters={"parent_item_group": category, "show_in_website": 1},
             fields=["name", "image", "route"],
         )
+        if not categories:
+            category_name = frappe.get_all(
+                "Item Group",
+                filters={"route": ("like", f"%/{category}"), "show_in_website": 1},
+                pluck="name",
+            )
+            if category_name:
+                categories = frappe.get_all(
+                    "Item Group",
+                    filters={
+                        "parent_item_group": category_name[0],
+                        "show_in_website": 1,
+                    },
+                    fields=["name", "image", "route"],
+                )
         for c in categories:
             if c.get("image"):
                 c["image"] = get_url(c["image"])
