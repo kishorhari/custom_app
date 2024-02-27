@@ -1105,10 +1105,21 @@ def get_categories(parent="All Item Groups"):
         if not categories:
             category_name = frappe.get_all(
                 "Item Group",
-                filters={"route": ("like", f"%/{parent}"), "show_in_website": 1},
+                filters={"route": ("like", f"%{parent}"), "show_in_website": 1},
                 pluck="name",
             )
             if category_name:
+                for c_name in category_name:
+                    if len(c_name) == len(parent):
+                        categories = frappe.get_all(
+                            "Item Group",
+                            filters={
+                                "parent_item_group": c_name,
+                                "show_in_website": 1,
+                            },
+                            fields=["name", "image", "route"],
+                        )
+                        break
                 categories = frappe.get_all(
                     "Item Group",
                     filters={
@@ -1466,18 +1477,21 @@ def get_web_sub_categories(category):
         if not categories:
             category_name = frappe.get_all(
                 "Item Group",
-                filters={"route": ("like", f"%/{category}"), "show_in_website": 1},
+                filters={"route": ("like", f"%{category}"), "show_in_website": 1},
                 pluck="name",
             )
             if category_name:
-                categories = frappe.get_all(
-                    "Item Group",
-                    filters={
-                        "parent_item_group": category_name[0],
-                        "show_in_website": 1,
-                    },
-                    fields=["name", "image", "route"],
-                )
+                for c_name in category_name:
+                    if len(c_name) == len(category):
+                        categories = frappe.get_all(
+                            "Item Group",
+                            filters={
+                                "parent_item_group": c_name,
+                                "show_in_website": 1,
+                            },
+                            fields=["name", "image", "route"],
+                        )
+                        break
         for c in categories:
             if c.get("image"):
                 c["image"] = get_url(c["image"])
