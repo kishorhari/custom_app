@@ -1103,27 +1103,12 @@ def get_categories(parent="All Item Groups"):
             fields=["name", "image"],
         )
         if not categories:
-            category_name = frappe.get_all(
-                "Item Group",
-                filters={"route": ("like", f"%{parent}"), "show_in_website": 1},
-                pluck="name",
-            )
+            category_name = find_category_from_slug(parent)
             if category_name:
-                for c_name in category_name:
-                    if len(c_name) == len(parent):
-                        categories = frappe.get_all(
-                            "Item Group",
-                            filters={
-                                "parent_item_group": c_name,
-                                "show_in_website": 1,
-                            },
-                            fields=["name", "image", "route"],
-                        )
-                        break
                 categories = frappe.get_all(
                     "Item Group",
                     filters={
-                        "parent_item_group": category_name[0],
+                        "parent_item_group": category_name,
                         "show_in_website": 1,
                     },
                     fields=["name", "image", "route"],
@@ -1355,6 +1340,7 @@ def get_products(category=None, start=0, length=20):
 
         elif category:
             # if category is given, return all subcategories and products
+            category = find_category_from_slug(category)
             categories = get_categories(category)
             products = []
             sub_categories = frappe.get_all(
@@ -1475,23 +1461,17 @@ def get_web_sub_categories(category):
             fields=["name", "image", "route"],
         )
         if not categories:
-            category_name = frappe.get_all(
-                "Item Group",
-                filters={"route": ("like", f"%{category}"), "show_in_website": 1},
-                pluck="name",
-            )
+            category_name = find_category_from_slug(category)
             if category_name:
-                for c_name in category_name:
-                    if len(c_name) == len(category):
-                        categories = frappe.get_all(
-                            "Item Group",
-                            filters={
-                                "parent_item_group": c_name,
-                                "show_in_website": 1,
-                            },
-                            fields=["name", "image", "route"],
-                        )
-                        break
+                categories = frappe.get_all(
+                    "Item Group",
+                    filters={
+                        "parent_item_group": category_name,
+                        "show_in_website": 1,
+                    },
+                    fields=["name", "image", "route"],
+                )
+
         for c in categories:
             if c.get("image"):
                 c["image"] = get_url(c["image"])
@@ -1771,3 +1751,17 @@ def check_if_satya(doctype):
         for doc in frappe.get_list(doctype):
             data.append(frappe.get_doc(doctype, doc["name"]))
     return data
+
+
+def find_category_from_slug(slug):
+    category_name = frappe.get_all(
+        "Item Group",
+        filters={"route": ("like", f"%{slug}"), "show_in_website": 1},
+        pluck="name",
+    )
+    if category_name:
+        for c_name in category_name:
+            if len(c_name) == len(slug):
+                return c_name
+    else:
+        return ""
