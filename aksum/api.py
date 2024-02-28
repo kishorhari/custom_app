@@ -1538,64 +1538,75 @@ ALLOWED_MIMETYPES = ("image/png", "image/jpeg", "application/pdf")
 
 @frappe.whitelist()
 def upload_file():
-    user = None
-    if frappe.session.user == "Guest":
-        if frappe.get_system_settings("allow_guests_to_upload_files"):
-            ignore_permissions = True
+    try:
+        user = None
+        if frappe.session.user == "Guest":
+            if frappe.get_system_settings("allow_guests_to_upload_files"):
+                ignore_permissions = True
+            else:
+                return
         else:
-            return
-    else:
-        user = frappe.get_doc("User", frappe.session.user)
-        ignore_permissions = True
+            user = frappe.get_doc("User", frappe.session.user)
+            ignore_permissions = True
 
-    files = frappe.request.files
-    is_private = frappe.form_dict.is_private
-    doctype = frappe.form_dict.doctype
-    docname = frappe.form_dict.docname
-    fieldname = frappe.form_dict.fieldname
-    file_url = frappe.form_dict.file_url
-    folder = frappe.form_dict.folder or "Home"
-    method = frappe.form_dict.method
-    filename = frappe.form_dict.file_name
-    content = None
+        files = frappe.request.files
+        is_private = frappe.form_dict.is_private
+        doctype = frappe.form_dict.doctype
+        docname = frappe.form_dict.docname
+        fieldname = frappe.form_dict.fieldname
+        file_url = frappe.form_dict.file_url
+        folder = frappe.form_dict.folder or "Home"
+        method = frappe.form_dict.method
+        filename = frappe.form_dict.file_name
+        content = None
 
-    if "file" in files:
-        file = files["file"]
-        content = file.stream.read()
-        filename = file.filename
+        if "file" in files:
+            file = files["file"]
+            content = file.stream.read()
+            filename = file.filename
 
-    frappe.local.uploaded_file = content
-    frappe.local.uploaded_filename = filename
+        frappe.local.uploaded_file = content
+        frappe.local.uploaded_filename = filename
 
-    if content is not None and (
-        frappe.session.user == "Guest" or (user and not user.has_desk_access())
-    ):
-        import mimetypes
+        if content is not None:
+            import mimetypes
 
-        filetype = mimetypes.guess_type(filename)[0]
-        if filetype not in ALLOWED_MIMETYPES:
-            frappe.throw(_("You can only upload JPG, PNG or PDF files."))
+            filetype = mimetypes.guess_type(filename)[0]
+            if filetype not in ALLOWED_MIMETYPES:
+                frappe.log_error(frappe.get_traceback())
+                frappe.local.response.http_status_code = 400
+                return {
+                    "status": "error",
+                    "message": "You can only upload JPG, PNG or PDF files.",
+                }
 
-    if method:
-        method = frappe.get_attr(method)
-        is_whitelisted(method)
-        return method()
-    else:
-        ret = frappe.get_doc(
-            {
-                "doctype": "File",
-                "attached_to_doctype": doctype,
-                "attached_to_name": docname,
-                "attached_to_field": fieldname,
-                "folder": folder,
-                "file_name": filename,
-                "file_url": file_url,
-                "is_private": cint(is_private),
-                "content": content,
-            }
-        )
-        ret.save(ignore_permissions=ignore_permissions)
-        return ret
+        if method:
+            method = frappe.get_attr(method)
+            is_whitelisted(method)
+            return method()
+        else:
+            ret = frappe.get_doc(
+                {
+                    "doctype": "File",
+                    "attached_to_doctype": doctype,
+                    "attached_to_name": docname,
+                    "attached_to_field": fieldname,
+                    "folder": folder,
+                    "file_name": filename,
+                    "file_url": file_url,
+                    "is_private": cint(is_private),
+                    "content": content,
+                }
+            )
+            ret.save(ignore_permissions=ignore_permissions)
+            return ret
+    except:
+        frappe.log_error(frappe.get_traceback())
+        frappe.local.response.http_status_code = 400
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred.",
+        }
 
 
 @frappe.whitelist(allow_guest=True)
@@ -1765,3 +1776,43 @@ def find_category_from_slug(slug):
                 return c_name
     else:
         return ""
+
+
+@frappe.whitelist(allow_guest=True)
+def submit_job_application(
+    full_name=None, email=None, phone=None, address=None, city=None, state=None
+):
+    try:
+        frappe.session.user = "Administrator"
+        doc = frappe.get_doc(
+            {
+                "doctype": "Job Applicant",
+                "applicant_name": full_name,
+                "email_id": email,
+                "phone_number": phone,
+                "current_address": address,
+                "city": city,
+                "state": state,
+            }
+        ).insert(ignore_permissions=True)
+        frappe.form_dict.doctype = "Job Applicant"
+        frappe.form_dict.docname = doc.name
+        frappe.form_dict.fieldname = "resume_attachment"
+        file_uploaded = upload_file()
+        if (
+            frappe.local.response.http_status_code == 400
+            or file_uploaded.get("status") == "error"
+        ):
+            return file_uploaded
+        doc.resume_attachment = file_uploaded.get("file_url")
+        doc.save()
+        frappe.local.response.http_status_code = 200
+        return {"status": "success", "message": "Information saved successfully"}
+
+    except:
+        frappe.log_error(frappe.get_traceback())
+        frappe.local.response.http_status_code = 400
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred.",
+        }
