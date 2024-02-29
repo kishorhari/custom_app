@@ -187,12 +187,10 @@ def get_sales_orders(name=None, start=0, length=20, from_date=None, to_date=None
     if data:
         return data
     ##############################################
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Customer":
@@ -251,12 +249,10 @@ def get_sales_invoices(name=None, start=0, length=20, from_date=None, to_date=No
     if data:
         return data
     ##############################################
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Customer":
@@ -318,12 +314,10 @@ def get_quotations(name=None, start=0, length=20, from_date=None, to_date=None):
     if data:
         return data
     ##############################################
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Customer":
@@ -382,12 +376,10 @@ def get_purchase_orders(name=None, start=0, length=20, from_date=None, to_date=N
     if data:
         return data
     ##############################################
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Supplier":
@@ -449,12 +441,10 @@ def get_purchase_invoices(name=None, start=0, length=20, from_date=None, to_date
     if data:
         return data
     ##############################################
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Supplier":
@@ -519,12 +509,10 @@ def get_rfqs(name=None, start=0, length=20, from_date=None, to_date=None):
     if data:
         return data
     ##############################################
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Supplier":
@@ -601,12 +589,10 @@ def get_supplier_quotations(
     #         "supplier_name": docname
     #     }, fields=["*"], order_by="creation desc", start=start, page_length=length)
 
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Supplier":
@@ -679,12 +665,10 @@ def get_opportunities(name=None, start=0, length=20, from_date=None, to_date=Non
     #         "customer_name": docname
     #     }, fields=["*"], order_by="creation desc", start=start, page_length=length)
 
-    if start and not isinstance(start, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper start parameter"}
-    if length and not isinstance(length, int):
-        frappe.local.response.http_status_code = 400
-        return {"status": "error", "message": "Improper length parameter"}
+    if start:
+        start = cint(start, 0)
+    if length:
+        length = cint(length, 20)
 
     doctype, docname = get_user()
     if doctype == "Customer":
@@ -1295,12 +1279,10 @@ def get_top_products(start, length):
 @frappe.whitelist(allow_guest=True)
 def get_products(category=None, start=0, length=20):
     try:
-        if start and not isinstance(start, int):
-            frappe.local.response.http_status_code = 400
-            return {"status": "error", "message": "Improper start parameter"}
-        if length and not isinstance(length, int):
-            frappe.local.response.http_status_code = 400
-            return {"status": "error", "message": "Improper length parameter"}
+        if start:
+            start = cint(start, 0)
+        if length:
+            length = cint(length, 20)
 
         if not category:
             topmost_categories = frappe.get_all(
@@ -1694,12 +1676,10 @@ def get_web_products(
     txt=None, category=None, business_line=None, brand=None, start=0, length=20
 ):
     try:
-        if start and not isinstance(start, int):
-            frappe.local.response.http_status_code = 400
-            return {"status": "error", "message": "Improper start parameter"}
-        if length and not isinstance(length, int):
-            frappe.local.response.http_status_code = 400
-            return {"status": "error", "message": "Improper length parameter"}
+        if start:
+            start = cint(start, 0)
+        if length:
+            length = cint(length, 20)
 
         filters = {}
         if txt:
