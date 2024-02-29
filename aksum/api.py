@@ -1767,7 +1767,8 @@ def check_if_satya(doctype):
 def find_category_from_slug(slug):
     category_name = frappe.get_all(
         "Item Group",
-        filters={"route": ("like", f"%{slug}"), "show_in_website": 1},
+        filters={"show_in_website": 1},
+        or_filters={"slug": slug, "item_group_name": slug},
         pluck="name",
     )
     if category_name:

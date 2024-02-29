@@ -135,6 +135,7 @@ override_doctype_class = {
     "Request for Quotation": "aksum.overrides.request_for_quotation.CustomRequestforQuotation",
     "Supplier Quotation": "aksum.overrides.supplier_quotation.CustomSupplierQuotation",
     "Purchase Order": "aksum.overrides.purchase_order.CustomPurchaseOrder",
+    "Item Group": "aksum.overrides.item_group.CustomItemGroup"
 }
 
 # Document Events
