@@ -1084,7 +1084,7 @@ def get_categories(parent="All Item Groups"):
         categories = frappe.get_all(
             "Item Group",
             filters={"parent_item_group": parent, "show_in_website": 1},
-            fields=["name", "image"],
+            fields=["name", "image", "slug"],
         )
         if not categories:
             category_name = find_category_from_slug(parent)
@@ -1095,7 +1095,7 @@ def get_categories(parent="All Item Groups"):
                         "parent_item_group": category_name,
                         "show_in_website": 1,
                     },
-                    fields=["name", "image", "route"],
+                    fields=["name", "image", "route", "slug"],
                 )
         if not categories and parent != "All Item Groups":
             parent_doc = frappe.db.get("Item Group", parent)
@@ -1111,7 +1111,7 @@ def get_categories(parent="All Item Groups"):
                             "parent_item_group": "All Item Groups",
                             "show_in_website": 1,
                         },
-                        fields=["name", "image"],
+                        fields=["name", "image", "slug"],
                     )
                 else:
                     # get sister categories
@@ -1121,13 +1121,11 @@ def get_categories(parent="All Item Groups"):
                             "parent_item_group": parent_item_group,
                             "show_in_website": 1,
                         },
-                        fields=["name", "image"],
+                        fields=["name", "image", "slug"],
                     )
         for c in categories:
             if c.get("image"):
                 c["image"] = get_url(c["image"])
-            if c.get("route"):
-                c["slug"] = c.get("route").split("/")[-1]
         return categories
     except:
         return []
@@ -1292,7 +1290,7 @@ def get_products(category=None, start=0, length=20):
                     "parent_item_group": "All Item Groups",
                     "show_in_website": 1,
                 },
-                fields=["name", "image"],
+                fields=["name", "image", "slug"],
             )
             # lower_categories = frappe.get_all(
             #     "Item Group",
@@ -1306,8 +1304,6 @@ def get_products(category=None, start=0, length=20):
             for c in categories:
                 if c.get("image"):
                     c["image"] = get_url(c["image"])
-                if c.get("route"):
-                    c["slug"] = c.get("route").split("/")[-1]
 
             top_products = get_top_products(start, length)
             parent_chain = []
@@ -1422,13 +1418,12 @@ def get_all_web_categories():
         categories = frappe.get_all(
             "Item Group",
             filters={"parent_item_group": "All Item Groups", "show_in_website": 1},
-            fields=["name", "image", "route"],
+            fields=["name", "image", "route", "slug"],
         )
         for c in categories:
             if c.get("image"):
                 c["image"] = get_url(c["image"])
-            if c.get("route"):
-                c["slug"] = c.get("route").split("/")[-1]
+
         return {"status": "success", "message": {"categories": categories}}
     except:
         return {"status": "error", "message": {"categories": []}}
@@ -1440,7 +1435,7 @@ def get_web_sub_categories(category):
         categories = frappe.get_all(
             "Item Group",
             filters={"parent_item_group": category, "show_in_website": 1},
-            fields=["name", "image", "route"],
+            fields=["name", "image", "route", "slug"],
         )
         if not categories:
             category_name = find_category_from_slug(category)
@@ -1451,14 +1446,12 @@ def get_web_sub_categories(category):
                         "parent_item_group": category_name,
                         "show_in_website": 1,
                     },
-                    fields=["name", "image", "route"],
+                    fields=["name", "image", "route", "slug"],
                 )
 
         for c in categories:
             if c.get("image"):
                 c["image"] = get_url(c["image"])
-            if c.get("route"):
-                c["slug"] = c.get("route").split("/")[-1]
 
         return {"status": "success", "message": {"categories": categories}}
     except:
