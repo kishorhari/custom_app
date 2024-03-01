@@ -1,10 +1,11 @@
 import frappe
 import frappe.defaults
 from frappe import _
-from frappe.utils import cint, escape_html
+from frappe.utils import cint, escape_html, nowdate
 from frappe.website.utils import is_signup_disabled
 from frappe.core.doctype.user.user import User
 from frappe import STANDARD_USERS
+from frappe.core.doctype.sms_settings.sms_settings import get_headers
 
 
 from frappe.desk.notifications import clear_notifications
@@ -386,9 +387,6 @@ def confirm_otp_token(otp=None, tmp_id=None, phone=False):
     otp_secret = frappe.cache().get(tmp_id + "_otp_secret")
     if not otp_secret:
         raise ExpiredLoginException(_("Login session expired, refresh page to retry"))
-    # bypass sms verification
-    if phone and otp == "123456":
-        return True
     hotp = pyotp.HOTP(otp_secret)
     if hotp_token:
         if hotp.verify(otp, int(hotp_token)):
@@ -406,8 +404,6 @@ def authenticate_for_2factor(user, email=False, phone=False):
         return
     otp_secret = get_otpsecret_for_(user)
     token = int(pyotp.TOTP(otp_secret).now())  # otp
-    if phone:
-        token = "123456"
     tmp_id = frappe.generate_hash(length=8)
     cache_2fa_data(user, token, otp_secret, tmp_id)
     verification_obj = get_verification_obj(user, token, otp_secret, email, phone)
@@ -449,7 +445,9 @@ def get_otpsecret_for_(user):
     return otp_secret
 
 
-def get_verification_method():
+def get_verification_method(email=None, phone=None):
+    if phone:
+        return "SMS"
     return "Email"
 
 
@@ -457,10 +455,11 @@ def get_verification_obj(user, token, otp_secret, email, phone):
     otp_issuer = frappe.db.get_value(
         "System Settings", "System Settings", "otp_issuer_name"
     )
-    verification_method = get_verification_method()
+    verification_method = get_verification_method(email, phone)
     verification_obj = None
     if verification_method == "SMS":
-        verification_obj = process_2fa_for_sms(user, token, otp_secret)
+        # verification_obj = process_2fa_for_sms(user, token, otp_secret)
+        send_token_via_sms(otpsecret=otp_secret, token=token, phone_no=phone)
     elif verification_method == "OTP App":
         # check if this if the first time that the user is trying to login. If so, send an email
         if not get_default(user + "_otplogin"):
@@ -841,3 +840,78 @@ def web_reset_password(
     else:
         frappe.local.response.http_status_code = 404
         return {"status": "error", "message": "User not found"}
+
+
+def send_token_via_sms(otpsecret, token=None, phone_no=None):
+    """Send token as sms to user."""
+    if not phone_no:
+        return False
+
+    ss = frappe.get_doc("SMS Settings", "SMS Settings")
+    if not ss.sms_gateway_url:
+        return False
+
+    hotp = pyotp.HOTP(otpsecret)
+    args = {
+        ss.message_parameter: "Your OTP is: {}. Do not share it with anyone. For web access, visit us at aksum.co.in".format(
+            hotp.at(int(token))
+        )
+    }
+
+    for d in ss.get("parameters"):
+        args[d.parameter] = d.value
+
+    args[ss.receiver_parameter] = phone_no
+
+    sms_args = {
+        "params": args,
+        "gateway_url": ss.sms_gateway_url,
+        "use_post": ss.use_post,
+    }
+    frappe.enqueue(
+        method=send_request,
+        queue="short",
+        timeout=300,
+        event=None,
+        is_async=True,
+        job_name=None,
+        now=False,
+        **sms_args,
+    )
+    return True
+
+
+def send_request(gateway_url, params, headers=None, use_post=False, use_json=False):
+    import requests
+
+    if not headers:
+        headers = get_headers()
+    kwargs = {"headers": headers}
+
+    if use_json:
+        kwargs["json"] = params
+    elif use_post:
+        kwargs["data"] = params
+    else:
+        kwargs["params"] = params
+
+    if use_post:
+        response = requests.post(gateway_url, **kwargs)
+    else:
+        response = requests.get(gateway_url, **kwargs)
+    response.raise_for_status()
+    create_sms_log(params, response)
+    return response.status_code
+
+
+def create_sms_log(args, response):
+    sl = frappe.new_doc("SMS Log")
+    sl.sent_on = nowdate()
+    sl.message = args["message"]
+    sl.no_of_requested_sms = 1
+    sl.requested_numbers = args["to"]
+    sl.no_of_sent_sms = 1
+    sl.sent_to = args["to"]
+    sl.response = response.text
+    sl.flags.ignore_permissions = True
+    sl.save()
