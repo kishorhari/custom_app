@@ -1641,12 +1641,12 @@ def search_products(txt, start=0, length=20):
 @frappe.whitelist(allow_guest=True)
 def get_brands():
     try:
-        brands = frappe.get_all("Brand", fields=["brand", "image"])
+        brands = frappe.get_all("Brand", fields=["brand", "image", "slug"])
         brands = [
             {
                 "brand": brand.get("brand"),
                 "image": get_url(brand["image"]) if brand.get("image") else "",
-                "slug": cleanup_page_name(brand.get("brand")).replace("_", "-"),
+                "slug": brand.get("slug"),
             }
             for brand in brands
         ]
@@ -1680,6 +1680,7 @@ def get_web_products(
         if category:
             filters["item_group"] = category
         if brand:
+            brand = find_brand_from_slug(brand)
             filters["brand"] = brand
         if business_line:
             filters["business_line"] = business_line
@@ -1790,3 +1791,35 @@ def submit_job_application(
             "status": "error",
             "message": "An unexpected error occurred.",
         }
+
+
+@frappe.whitelist(allow_guest=True)
+def get_slug_category(slug):
+    try:
+        category = find_category_from_slug(slug)
+        frappe.local.response.http_status_code = 200
+        return {
+            "status": "success",
+            "message": category,
+        }
+    except:
+        frappe.log_error(frappe.get_traceback())
+        frappe.local.response.http_status_code = 400
+        return {
+            "status": "error",
+            "message": "",
+        }
+
+
+def find_brand_from_slug(slug):
+    brand_name = frappe.get_all(
+        "Brand",
+        or_filters={"slug": slug, "brand": slug},
+        pluck="name",
+    )
+    if brand_name:
+        for b_name in brand_name:
+            if len(b_name) == len(slug):
+                return b_name
+    else:
+        return ""
