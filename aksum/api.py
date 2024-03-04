@@ -1683,6 +1683,7 @@ def get_web_products(
             brand = find_brand_from_slug(brand)
             filters["brand"] = brand
         if business_line:
+            business_line = find_bline_from_slug(business_line)
             filters["business_line"] = business_line
 
         items = frappe.get_all(
@@ -1819,6 +1820,20 @@ def find_brand_from_slug(slug):
     )
     if brand_name:
         for b_name in brand_name:
+            if len(b_name) == len(slug):
+                return b_name
+    else:
+        return ""
+
+
+def find_bline_from_slug(slug):
+    bline_name = frappe.get_all(
+        "Business Line",
+        or_filters={"slug": slug, "business_line": slug},
+        pluck="name",
+    )
+    if bline_name:
+        for b_name in bline_name:
             if len(b_name) == len(slug):
                 return b_name
     else:
