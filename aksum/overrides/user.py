@@ -129,7 +129,7 @@ def sign_up(
             and not tmp_id
         ):
             # return with tmp_id
-            authenticate_for_2factor(user.name, email, phone)
+            authenticate_for_2factor(user.name, email)
 
         elif (
             user.enabled
@@ -235,7 +235,7 @@ def login(email, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token=None):
             # check if verified or not
             if not user.email_otp_verified:
                 # return error code 411 and trigger otp
-                authenticate_for_2factor(user.name, email, phone)
+                authenticate_for_2factor(user.name, email)
                 frappe.local.response.http_status_code = 411
                 return
             save_device_id(user.name, fcm_token)
@@ -682,7 +682,7 @@ def web_login(email=None, phone=None, pwd=None, otp=None, tmp_id=None, fcm_token
             login_manager.post_login()
             if not user.email_otp_verified:
                 # return error code 411 and trigger otp
-                authenticate_for_2factor(user.name, email, phone)
+                authenticate_for_2factor(user.name, email)
                 frappe.local.response.http_status_code = 411
                 return
             save_device_id(user.name, fcm_token)
@@ -737,7 +737,7 @@ def web_signup(
             and not tmp_id
         ):
             # return with tmp_id
-            authenticate_for_2factor(user.name, email, phone)
+            authenticate_for_2factor(user.name, email)
 
         elif (
             user.enabled
