@@ -711,7 +711,7 @@ def download_pdf(doctype, name):
         return {"status": "error", "message": "No such record found"}
     try:
         frappe.flags.ignore_print_permissions = 1
-        format = None
+        format = get_format(doctype)
         html = frappe.get_print(doctype, name, format, doc=doc, no_letterhead=0)
         frappe.local.response.filename = "{name}.pdf".format(
             name=name.replace(" ", "-").replace("/", "-")
@@ -1838,3 +1838,14 @@ def find_bline_from_slug(slug):
                 return b_name
     else:
         return ""
+
+
+def get_format(doctype):
+    formats = frappe.get_all(
+        "Web Print Format",
+        filters={"doc_type": doctype, "enabled": 1, "parent": "Web UI Integration"},
+        pluck="print_format",
+        limit=1,
+    )
+
+    return formats[0] if formats else None
