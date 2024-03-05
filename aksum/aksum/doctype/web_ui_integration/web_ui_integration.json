@@ -7,7 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "enabled",
-  "resource"
+  "resource",
+  "pdf_print_format"
  ],
  "fields": [
   {
@@ -21,12 +22,18 @@
    "fieldtype": "Table",
    "label": "Resource",
    "options": "Web UI Resource"
+  },
+  {
+   "fieldname": "pdf_print_format",
+   "fieldtype": "Table",
+   "label": "Pdf Print Format",
+   "options": "Web Print Format"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-02-05 11:38:36.441446",
+ "modified": "2024-03-04 15:51:13.348432",
  "modified_by": "Administrator",
  "module": "Aksum",
  "name": "Web UI Integration",
