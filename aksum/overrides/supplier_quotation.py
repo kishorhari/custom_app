@@ -118,6 +118,12 @@ def make_quotation(source_name, target_doc=None):
         target_doc,
     )
 
+    sq = frappe.get_doc("Supplier Quotation", source_name)
+    for sqitem in sq.items:
+        for docitem in doclist.items:
+            if sqitem.item_code == docitem.item_code:
+                docitem.price_list_rate = sqitem.rate
+
     rfq = frappe.get_all(
         "Supplier Quotation Item",
         filters={"parent": source_name},
