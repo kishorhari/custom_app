@@ -1795,13 +1795,19 @@ def submit_job_application(
 
 
 @frappe.whitelist(allow_guest=True)
-def get_slug_category(slug):
+def get_slug_name(slug, doctype=None):
     try:
-        category = find_category_from_slug(slug)
+        name = ""
+        if doctype == "Brand":
+            name = find_brand_from_slug(slug)
+        elif doctype == "Business Line":
+            name = find_bline_from_slug(slug)
+        else:
+            name = find_category_from_slug(slug)
         frappe.local.response.http_status_code = 200
         return {
             "status": "success",
-            "message": category,
+            "message": name,
         }
     except:
         frappe.log_error(frappe.get_traceback())
