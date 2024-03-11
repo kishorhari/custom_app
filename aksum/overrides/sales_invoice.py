@@ -81,6 +81,7 @@ def get_journey(doctype, docname):
         po = frappe.get_all("Purchase Order Item", {"supplier_quotation": ["in", sq]}, pluck="parent")
         po = list(set(po))
         res["Purchase Order"] += po
+        res["Purchase Order"] = list(set(res["Purchase Order"]))
 
         rfq = frappe.get_all(
             "Supplier Quotation Item",
