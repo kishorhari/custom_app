@@ -66,6 +66,7 @@ def get_journey(doctype, docname):
         po = frappe.get_all("Purchase Order Item", {"sales_order": ["in", so]}, pluck="parent")
         po = list(set(po))
         res["Purchase Order"] += po
+        res["Purchase Order"] = list(set(res["Purchase Order"]))
     
     if po:
         pi = frappe.get_all("Purchase Invoice Item", {"purchase_order": ["in", po]}, pluck="parent")
