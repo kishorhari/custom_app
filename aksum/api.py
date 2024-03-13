@@ -779,7 +779,7 @@ def send_enquiry(products, location):
                     )
                     with_items = 1
             doc.with_items = with_items
-            doc.insert(ignore_permissions=True)
+            doc.insert(ignore_permissions=True, ignore_mandatory=True)
             frappe.db.commit()
             return {"status": "success", "message": "Request saved successfully"}
 
