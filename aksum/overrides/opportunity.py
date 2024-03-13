@@ -1,6 +1,7 @@
 import frappe
-from erpnext.crm.doctype.opportunity.opportunity import Opportunity
+from erpnext.crm.doctype.opportunity.opportunity import Opportunity, get_item_details
 from .notification import get_device_id
+from frappe.model.mapper import get_mapped_doc
 
 
 class CustomOpportunity(Opportunity):
@@ -9,6 +10,25 @@ class CustomOpportunity(Opportunity):
         if self.opportunity_from == "Customer" and self.party_name:
             recipients.append(get_device_id("Customer", self.party_name))
         return recipients
+
+    def before_save(self):
+        unidentified_items = self.unidentified_items
+        identified_items = self.items
+        for item in unidentified_items:
+            if item.linked_item:
+                found = None
+                for iitem in identified_items:
+                    if item.linked_item == iitem.item_code:
+                        found = True
+                if not found:
+                    item_details = get_item_details(item.linked_item)
+                    item_details.update(
+                        {"item_code": item.linked_item, "qty": item.quantity}
+                    )
+                    self.append("items", item_details)
+                    frappe.msgprint(
+                        msg="Linked Unidentified Items has been added", title="Info"
+                    )
 
 
 def get_permission_query_conditions(user):
@@ -114,3 +134,46 @@ def get_journey(doctype, docname):
         res["Sales Invoice"] = si
 
     return res
+
+
+@frappe.whitelist()
+def make_request_for_quotation(source_name, target_doc=None):
+    def update_item(obj, target, source_parent):
+        target.conversion_factor = 1.0
+
+    def check_for_items():
+        doc = frappe.get_doc("Opportunity", source_name)
+        unidentified_items = doc.unidentified_items
+        identified_items = doc.items
+        for item in unidentified_items:
+            if not item.linked_item:
+                frappe.throw("Please add Linked Item before proceeding")
+            else:
+                found = None
+                for iitem in identified_items:
+                    if item.linked_item == iitem.item_code:
+                        found = True
+                if not found:
+                    frappe.throw("Please add all Items before proceeding")
+
+    check_for_items()
+
+    doclist = get_mapped_doc(
+        "Opportunity",
+        source_name,
+        {
+            "Opportunity": {"doctype": "Request for Quotation"},
+            "Opportunity Item": {
+                "doctype": "Request for Quotation Item",
+                "field_map": [
+                    ["name", "opportunity_item"],
+                    ["parent", "opportunity"],
+                    ["uom", "uom"],
+                ],
+                "postprocess": update_item,
+            },
+        },
+        target_doc,
+    )
+
+    return doclist

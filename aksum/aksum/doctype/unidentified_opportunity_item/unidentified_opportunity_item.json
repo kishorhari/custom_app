@@ -8,6 +8,7 @@
  "field_order": [
   "item_name",
   "category",
+  "column_break_q1jse",
   "quantity",
   "linked_item"
  ],
@@ -25,23 +26,27 @@
    "label": "Quantity"
   },
   {
-   "fieldname": "linked_item",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Linked Item",
-   "options": "Item"
-  },
-  {
    "fieldname": "category",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Category"
+  },
+  {
+   "fieldname": "linked_item",
+   "fieldtype": "Link",
+   "label": "Linked Item",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_q1jse",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2023-12-06 11:16:09.254590",
+ "modified": "2024-03-12 14:50:48.238979",
  "modified_by": "Administrator",
  "module": "Aksum",
  "name": "Unidentified Opportunity Item",
