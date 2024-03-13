@@ -99,7 +99,8 @@ def get_journey(doctype, docname):
         res["Opportunity"] = []
         for r in rfq:
             op = frappe.get_value("Request for Quotation", r, "opportunity")
-            res["Opportunity"].append(op)
+            if op:
+                res["Opportunity"].append(op)
 
     return res
 

@@ -181,7 +181,8 @@ override_doctype_class = {
 # ------------------------------
 #
 override_whitelisted_methods = {
-	"erpnext.buying.doctype.supplier_quotation.supplier_quotation.make_quotation": "aksum.overrides.supplier_quotation.make_quotation"
+	"erpnext.buying.doctype.supplier_quotation.supplier_quotation.make_quotation": "aksum.overrides.supplier_quotation.make_quotation",
+    "erpnext.crm.doctype.opportunity.opportunity.make_request_for_quotation": "aksum.overrides.opportunity.make_request_for_quotation"
 }
 #
 # each overriding function accepts a `data` argument;
