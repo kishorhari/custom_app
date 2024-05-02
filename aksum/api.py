@@ -1861,14 +1861,22 @@ def get_format(doctype):
 @frappe.whitelist(allow_guest=True)
 def most_recent_order(mobile_no, start=0, length=500):
     # name = frappe.db.get_list('Contact',filters={'mobile_no': mobile_no},fields=['name'],as_list=True)
-    data = frappe.db.sql("""
-    SELECT
-        si.name as 'Invoice Number',
-        si.grand_total as 'Order Amount',
-        si.outstanding_amount as 'Outstanding Amount'
-    FROM `tabSales Invoice` si join `tabContact` c on si.contact_person = c.name
-    WHERE c.mobile_no='%(mobile_no)s' ORDER BY si.name DESC limit 1; """% {"mobile_no": mobile_no}, as_dict=0)
-    return data
+    try:
+        data = frappe.db.sql("""
+        SELECT
+            si.custom_purchase_invoice as 'PO ID',
+            si.grand_total as 'Order Amount',
+            si.outstanding_amount as 'Outstanding Amount'
+        FROM `tabSales Invoice` si join `tabContact` c on si.contact_person = c.name
+        WHERE c.mobile_no='%(mobile_no)s' ORDER BY si.name DESC limit 1; """% {"mobile_no": mobile_no}, as_dict=0)
+        return data
+    except:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred",
+        }
 
 @frappe.whitelist(allow_guest=True)
 def last_five_order(mobile_no, start=0, length=500):
