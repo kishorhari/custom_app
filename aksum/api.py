@@ -1860,22 +1860,73 @@ def get_format(doctype):
 #APIs to get the most recent order for WhatsApp Bot
 @frappe.whitelist(allow_guest=True)
 def most_recent_order(mobile_no, start=0, length=500):
-    # name = frappe.db.get_list('Contact',filters={'mobile_no': mobile_no},fields=['name'],as_list=True)
     try:
         data = frappe.db.sql("""
-        SELECT
-            si.custom_purchase_invoice as 'PO ID',
-            si.grand_total as 'Order Amount',
-            si.outstanding_amount as 'Outstanding Amount'
-        FROM `tabSales Invoice` si join `tabContact` c on si.contact_person = c.name
-        WHERE c.mobile_no='%(mobile_no)s' ORDER BY si.name DESC limit 1; """% {"mobile_no": mobile_no}, as_dict=0)
-        return data
-    except:
+            SELECT
+                si.po_no as 'PO',
+                si.due_date as "Payment Due Date",
+                si.grand_total as 'Order Amount',
+                si.outstanding_amount as 'Outstanding Amount'
+            FROM `tabSales Invoice` si
+            JOIN `tabContact` c ON si.contact_person = c.name
+            WHERE c.mobile_no = %s
+            ORDER BY si.name DESC
+            LIMIT 1;
+        """, (mobile_no,), as_dict=True)
+
+        if data:
+            frappe.local.response.http_status_code = 200
+            return {
+                "status": "Success",
+                "message": data
+            }
+        else:
+            frappe.local.response.http_status_code = 404
+            return {
+                "status": "Failed",
+                "message": "Data Not Available"
+            }
+    except Exception as e:
         frappe.log_error(message=frappe.get_traceback())
         frappe.local.response.http_status_code = 500
         return {
             "status": "error",
-            "message": "An unexpected error occurred",
+            "message": "An unexpected error occurred: " + str(e),
+        }
+
+#APIs to get all outstading order for WhatsApp Bot
+@frappe.whitelist(allow_guest=True)
+def outstanding_all_orders(mobile_no, start=0, length=500):
+    try:
+        data = frappe.db.sql("""
+            SELECT
+                si.po_no as 'PO',
+                si.due_date as "Payment Due Date",
+                si.grand_total as 'Order Amount',
+                si.outstanding_amount as 'Outstanding Amount'
+            FROM `tabSales Invoice` si
+            JOIN `tabContact` c ON si.contact_person = c.name
+            WHERE si.outstanding_amount != 0 AND c.mobile_no = %s;
+        """, (mobile_no,), as_dict=True)
+
+        if data:
+            frappe.local.response.http_status_code = 200
+            return {
+                "status": "Success",
+                "message": data
+            }
+        else:
+            frappe.local.response.http_status_code = 404
+            return {
+                "status": "Failed",
+                "message": "Data Not Available"
+            }
+    except Exception as e:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred: " + str(e),
         }
 
 @frappe.whitelist(allow_guest=True)
