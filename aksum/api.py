@@ -1929,23 +1929,62 @@ def outstanding_all_orders(mobile_no, start=0, length=500):
             "message": "An unexpected error occurred: " + str(e),
         }
 
+# APIs to get order status for whatsapp bot
 @frappe.whitelist(allow_guest=True)
-def last_five_order(mobile_no, start=0, length=500):
-    # name = frappe.db.get_list('Contact',filters={'mobile_no': mobile_no},fields=['name'],as_list=True)
+def order_status_tracking(mobile_no, start=0, length=500):
+    success_responses = []
+    
     try:
         data = frappe.db.sql("""
-        SELECT
-            si.name as 'Invoice Number',
-            si.grand_total as 'Order Amount',
-            si.outstanding_amount as 'Outstanding Amount'
-        FROM `tabSales Invoice` si join `tabContact` c on si.contact_person = c.name
-        WHERE c.mobile_no='%(mobile_no)s' ORDER BY si.name DESC limit 5; """% {"mobile_no": mobile_no}, as_dict=0)
-        return data
+            SELECT DISTINCT
+                q.name AS 'quotation',
+                so.name AS 'so',
+                si.name AS 'si',
+                so.docstatus AS 'docso',
+                si.docstatus AS 'docsi'
+            FROM `tabQuotation` q
+            JOIN `tabContact` c ON q.contact_person = c.name 
+            JOIN `tabSales Order` so ON q.party_name = so.customer
+            JOIN `tabSales Invoice` si ON q.party_name = si.customer
+            WHERE q.status = "Ordered" AND c.mobile_no = %s
+            ORDER BY q.name DESC, so.name DESC, si.name DESC
+            LIMIT 1;
+        """, (mobile_no,), as_dict=True)
         
-    except:
+        if data:
+            if data[0]['quotation']:
+                success_responses.append({
+                    "status": "Order Received"
+                })
+            if data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1:
+                success_responses.append({
+                    "status": "Order Accepted"
+                })
+            if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
+                success_responses.append({
+                    "status": "E-WayBill Generated"
+                })
+            if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
+                success_responses.append({
+                    "status": "LR Copies Uploaded"
+                })
+        else:
+            frappe.local.response.http_status_code = 404
+            return {
+                "status": "Failed",
+                "message": "Data Not Available"
+            }
+    except Exception as e:
         frappe.log_error(message=frappe.get_traceback())
         frappe.local.response.http_status_code = 500
         return {
             "status": "error",
-            "message": "An unexpected error occurred",
+            "message": "An unexpected error occurred: " + str(e),
         }
+
+    # Return all success responses
+    return {
+        "status": "Success",
+        "message": success_responses
+    }
+
