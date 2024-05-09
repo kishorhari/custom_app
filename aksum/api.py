@@ -1927,12 +1927,16 @@ def outstanding_all_orders(mobile_no, start=0, length=500):
         return {
             "status": "error",
             "message": "An unexpected error occurred: " + str(e),
+
+
+
         }
 
 # APIs to get order status for whatsapp bot
 @frappe.whitelist(allow_guest=True)
 def order_status_tracking(mobile_no, start=0, length=500):
     success_responses = []
+    any_condition_matched = False
     
     try:
         data = frappe.db.sql("""
@@ -1944,9 +1948,9 @@ def order_status_tracking(mobile_no, start=0, length=500):
                 si.docstatus AS 'docsi'
             FROM `tabQuotation` q
             JOIN `tabContact` c ON q.contact_person = c.name 
-            JOIN `tabSales Order` so ON q.party_name = so.customer
-            JOIN `tabSales Invoice` si ON q.party_name = si.customer
-            WHERE q.status = "Ordered" AND c.mobile_no = %s
+            LEFT JOIN `tabSales Order` so ON q.party_name = so.customer
+            LEFT JOIN `tabSales Invoice` si ON q.party_name = si.customer
+            WHERE q.docstatus = 1 AND c.mobile_no = %s
             ORDER BY q.name DESC, so.name DESC, si.name DESC
             LIMIT 1;
         """, (mobile_no,), as_dict=True)
@@ -1954,20 +1958,41 @@ def order_status_tracking(mobile_no, start=0, length=500):
         if data:
             if data[0]['quotation']:
                 success_responses.append({
-                    "status": "Order Received"
+                    "status": "Order Received",
+                    "quotation": data[0]['quotation']
                 })
+                any_condition_matched = True
             if data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1:
                 success_responses.append({
-                    "status": "Order Accepted"
+                    "status": "Order Accepted",
+                    "sales_order": data[0]['so']
                 })
+                any_condition_matched = True
             if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
                 success_responses.append({
-                    "status": "E-WayBill Generated"
+                    "status": "E-WayBill Generated",
+                    "sales_invoice": data[0]['si']
                 })
+                any_condition_matched = True
             if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
                 success_responses.append({
-                    "status": "LR Copies Uploaded"
+                    "status": "LR Copies Uploaded",
+                    "sales_invoice": data[0]['si']
                 })
+                any_condition_matched = True
+                
+            if any_condition_matched:
+                frappe.local.response.http_status_code = 200
+                return {
+                    "status": "Success",
+                    "message": success_responses
+                }
+            else:
+                frappe.local.response.http_status_code = 404
+                return {
+                    "status": "Failed",
+                    "message": "No Matching Data Found"
+                }
         else:
             frappe.local.response.http_status_code = 404
             return {
@@ -1981,10 +2006,3 @@ def order_status_tracking(mobile_no, start=0, length=500):
             "status": "error",
             "message": "An unexpected error occurred: " + str(e),
         }
-
-    # Return all success responses
-    return {
-        "status": "Success",
-        "message": success_responses
-    }
-
