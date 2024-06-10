@@ -12,7 +12,7 @@ class CustomerInformation(Document):
 	pass
 
 @frappe.whitelist()
-def send_data_to_third_party(customer):
+def send_client_information(customer):
     customer_info = frappe.db.get_value('Customer Information', {'customer': customer}, [
         'customer_name', 'cin', 'legal_type', 'bank_name', 'bank_type', 'address', 'state', 'pin_code', 'mobile',
         'email', 'dob', 'gender', 'gst_no', 'added_on', 'modified_on', 'company_name'

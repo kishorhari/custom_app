@@ -2,13 +2,14 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('Customer Information', {
-	validate: function(frm) {
+	refresh: function(frm) {
 		frappe.call({
-            method: 'aksum.aksum.doctype.customer_information.customer_information.send_data_to_third_party',
+            method: 'aksum.aksum.doctype.customer_information.customer_information.send_client_information',
 			args:{
 				"customer": cur_frm.doc.customer
 			}, 
             callback: function(response_data) {
+				console.log("hari", response_data)
                 // Handle the response
                 if (response_data.message) {
 					console.log("i am here",response_data.message['job_id'])

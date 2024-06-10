@@ -5,6 +5,8 @@ from __future__ import unicode_literals
 from PyPDF2 import PdfFileWriter
 import json
 from frappe import _, is_whitelisted
+import requests
+import re
 
 import frappe
 from frappe.www.printview import get_print_style
@@ -2006,3 +2008,31 @@ def order_status_tracking(mobile_no, start=0, length=500):
             "status": "error",
             "message": "An unexpected error occurred: " + str(e),
         }
+        
+# Item code generation by item_group
+@frappe.whitelist(allow_guest=True)
+def new_item_code_by_item_group(item_group):
+    item = frappe.db.get_all(
+        'Item',
+        filters={'item_group': item_group},
+        fields=['name'],
+        order_by='creation desc',
+        limit=1
+    )
+    
+    if item:
+        latest_item_code = item[0]['name']
+        match = re.search(r'(\d+)$', latest_item_code)
+        if match:
+            number_str = match.group(1)
+            number_length = len(number_str)
+            incremented_number = str(int(number_str) + 1).zfill(number_length)
+            new_item_code = latest_item_code[:-number_length] + incremented_number
+        else:
+            # If no numeric part is found, append 'AA001'
+            new_item_code = latest_item_code + 'AA001'
+    else:
+        # If no items are found, create a new item code with 'AA001'
+        new_item_code = item_group.replace(" ", "").upper() + 'AA001'
+
+    return new_item_code
