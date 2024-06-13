@@ -1,0 +1,243 @@
+{
+ "actions": [],
+ "autoname": "field:bank_name",
+ "creation": "2024-04-18 12:23:35.266455",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "bank_name",
+  "bank_account_name",
+  "account_holder_name",
+  "branch_code",
+  "ifsc_code",
+  "column_break_taejf",
+  "account_type",
+  "iban",
+  "bank_address",
+  "bank_account_status",
+  "section_break_p8b89",
+  "contact_details",
+  "section_break_lt3v4",
+  "rated_customer",
+  "customer_rating",
+  "column_break_vpvbj",
+  "vintage_period",
+  "minimum_invoice_amount_limit",
+  "section_break_e2zsn",
+  "discounting_interest_percentage",
+  "repayment_period",
+  "interest_rate",
+  "credit_period",
+  "processing_fee",
+  "transaction_charge",
+  "other_transaction_charges",
+  "column_break_tvt5n",
+  "discounting_percentages",
+  "repayment_date",
+  "date",
+  "grace_period",
+  "document_required",
+  "attachment"
+ ],
+ "fields": [
+  {
+   "fieldname": "bank_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bank Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "bank_account_name",
+   "fieldtype": "Data",
+   "label": "Bank Account Name"
+  },
+  {
+   "fieldname": "account_holder_name",
+   "fieldtype": "Data",
+   "label": "Account Holder Name"
+  },
+  {
+   "fieldname": "branch_code",
+   "fieldtype": "Data",
+   "label": "Branch Code"
+  },
+  {
+   "fieldname": "ifsc_code",
+   "fieldtype": "Data",
+   "label": "IFSC Code"
+  },
+  {
+   "fieldname": "column_break_taejf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "account_type",
+   "fieldtype": "Link",
+   "label": "Account Type",
+   "options": "Bank Account Type"
+  },
+  {
+   "fieldname": "iban",
+   "fieldtype": "Data",
+   "label": "IBAN"
+  },
+  {
+   "fieldname": "bank_address",
+   "fieldtype": "Small Text",
+   "label": "Bank Address"
+  },
+  {
+   "fieldname": "bank_account_status",
+   "fieldtype": "Select",
+   "label": "Bank Account Status",
+   "options": "Active\nInactive"
+  },
+  {
+   "fieldname": "section_break_p8b89",
+   "fieldtype": "Section Break",
+   "label": "Contact Details"
+  },
+  {
+   "fieldname": "contact_details",
+   "fieldtype": "Table",
+   "label": "Contact Details",
+   "options": "Contact Details"
+  },
+  {
+   "fieldname": "section_break_lt3v4",
+   "fieldtype": "Section Break",
+   "label": "Criteria"
+  },
+  {
+   "fieldname": "rated_customer",
+   "fieldtype": "Select",
+   "label": "Rated Customer",
+   "options": "\nYes\nNo"
+  },
+  {
+   "depends_on": "eval:doc.rated_customer==\"Yes\"",
+   "fieldname": "customer_rating",
+   "fieldtype": "Table",
+   "label": "Customer Rating",
+   "options": "Customer Rating Child"
+  },
+  {
+   "fieldname": "column_break_vpvbj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vintage_period",
+   "fieldtype": "Data",
+   "label": "Vintage Period(In Days)"
+  },
+  {
+   "fieldname": "minimum_invoice_amount_limit",
+   "fieldtype": "Data",
+   "label": "Minimum Invoice-Amount Limit"
+  },
+  {
+   "fieldname": "section_break_e2zsn",
+   "fieldtype": "Section Break",
+   "label": "Conditions"
+  },
+  {
+   "fieldname": "discounting_interest_percentage",
+   "fieldtype": "Percent",
+   "label": "Discounting Interest Percentage"
+  },
+  {
+   "fieldname": "repayment_period",
+   "fieldtype": "Select",
+   "label": "Repayment Period",
+   "options": "\nMonthly\nQuarterly\nHalf Yearly\nYearly"
+  },
+  {
+   "fieldname": "interest_rate",
+   "fieldtype": "Percent",
+   "label": "Interest Rate"
+  },
+  {
+   "fieldname": "credit_period",
+   "fieldtype": "Select",
+   "label": "Credit Period",
+   "options": "Fixed Days\nBased On Invoice Due Date"
+  },
+  {
+   "fieldname": "processing_fee",
+   "fieldtype": "Data",
+   "label": "Processing Fee"
+  },
+  {
+   "fieldname": "transaction_charge",
+   "fieldtype": "Data",
+   "label": "Transaction Charge"
+  },
+  {
+   "fieldname": "other_transaction_charges",
+   "fieldtype": "Data",
+   "label": "Other Transaction Charges"
+  },
+  {
+   "fieldname": "column_break_tvt5n",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "discounting_percentages",
+   "fieldtype": "Percent",
+   "label": "Discounting Percentages"
+  },
+  {
+   "fieldname": "repayment_date",
+   "fieldtype": "Select",
+   "label": "Repayment Date",
+   "options": "Invoice Date\nDue Date\nFixed Date"
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "grace_period",
+   "fieldtype": "Data",
+   "label": "Grace Period"
+  },
+  {
+   "fieldname": "document_required",
+   "fieldtype": "Select",
+   "label": "Document Required",
+   "options": "LR\nE way-Bill"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-04-18 15:17:06.968738",
+ "modified_by": "Administrator",
+ "module": "Aksum",
+ "name": "Financial Institution",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

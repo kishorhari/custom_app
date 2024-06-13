@@ -1,0 +1,269 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-05-09 13:06:48.879490",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "customer",
+  "customer_name",
+  "mobile",
+  "email",
+  "state",
+  "pin_code",
+  "legal_type",
+  "bank_type",
+  "added_on",
+  "modified_on",
+  "column_break_94n8k",
+  "dob",
+  "gender",
+  "cin",
+  "gst_no",
+  "company_name",
+  "bank_name",
+  "address",
+  "job_id",
+  "section_break_incmz",
+  "cibil_verification",
+  "column_break_jpvi2",
+  "enter_otp_for_cibil",
+  "column_break_1cnrr",
+  "verify_cibil",
+  "column_break_m4zvv",
+  "cibil_otp_verified",
+  "section_break_ctciw",
+  "gst_verification",
+  "column_break_19jmd",
+  "enter_otp_for_gst",
+  "column_break_pqby9",
+  "verify",
+  "column_break_ve55v",
+  "gst_otp_verified",
+  "section_break_swa2y",
+  "ack_file_upload",
+  "column_break_jcn3g",
+  "bank_statement"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer"
+  },
+  {
+   "fetch_from": "customer.customer_name",
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name"
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "label": "Mobile"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State"
+  },
+  {
+   "fieldname": "pin_code",
+   "fieldtype": "Data",
+   "label": "Pin Code"
+  },
+  {
+   "fieldname": "legal_type",
+   "fieldtype": "Select",
+   "label": "Legal Type",
+   "options": "\nEntity\nIndividual"
+  },
+  {
+   "fieldname": "bank_type",
+   "fieldtype": "Select",
+   "label": "Bank Type",
+   "options": "\nSaving\nCurrent"
+  },
+  {
+   "fieldname": "added_on",
+   "fieldtype": "Date",
+   "label": "Added On"
+  },
+  {
+   "fieldname": "modified_on",
+   "fieldtype": "Date",
+   "label": "Modified On"
+  },
+  {
+   "fieldname": "column_break_94n8k",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dob",
+   "fieldtype": "Date",
+   "label": "DOB"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Link",
+   "label": "Gender",
+   "options": "Gender"
+  },
+  {
+   "fetch_from": "customer.cin",
+   "fieldname": "cin",
+   "fieldtype": "Data",
+   "label": "CIN"
+  },
+  {
+   "fetch_from": "customer.gst",
+   "fieldname": "gst_no",
+   "fieldtype": "Data",
+   "label": "GST No"
+  },
+  {
+   "fieldname": "company_name",
+   "fieldtype": "Data",
+   "label": "Company Name"
+  },
+  {
+   "fieldname": "bank_name",
+   "fieldtype": "Data",
+   "label": "Bank Name"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "job_id",
+   "fieldtype": "Read Only",
+   "label": "Job ID"
+  },
+  {
+   "fieldname": "section_break_incmz",
+   "fieldtype": "Section Break",
+   "label": "OTP and Authentication"
+  },
+  {
+   "fieldname": "cibil_verification",
+   "fieldtype": "Button",
+   "label": "CIBIL Verification"
+  },
+  {
+   "fieldname": "column_break_jpvi2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enter_otp_for_cibil",
+   "fieldtype": "Data",
+   "label": "Enter OTP for CIBIL"
+  },
+  {
+   "fieldname": "column_break_m4zvv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_ctciw",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "gst_verification",
+   "fieldtype": "Button",
+   "label": "GST Verification"
+  },
+  {
+   "fieldname": "column_break_19jmd",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enter_otp_for_gst",
+   "fieldtype": "Data",
+   "label": "Enter OTP for GST"
+  },
+  {
+   "fieldname": "column_break_pqby9",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "verify",
+   "fieldtype": "Button",
+   "label": "Verify"
+  },
+  {
+   "fieldname": "column_break_ve55v",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gst_otp_verified",
+   "fieldtype": "Select",
+   "label": "GST OTP Verified",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "cibil_otp_verified",
+   "fieldtype": "Select",
+   "label": "CIBIL OTP Verified",
+   "options": "\nYes\nNo"
+  },
+  {
+   "fieldname": "column_break_1cnrr",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "verify_cibil",
+   "fieldtype": "Button",
+   "label": "Verify"
+  },
+  {
+   "fieldname": "section_break_swa2y",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "ack_file_upload",
+   "fieldtype": "Attach",
+   "label": "ACK File Upload"
+  },
+  {
+   "fieldname": "column_break_jcn3g",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bank_statement",
+   "fieldtype": "Attach",
+   "label": "Bank Statement"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-05-09 15:34:43.494596",
+ "modified_by": "Administrator",
+ "module": "Aksum",
+ "name": "Customer Information",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

@@ -5,6 +5,8 @@ from __future__ import unicode_literals
 from PyPDF2 import PdfFileWriter
 import json
 from frappe import _, is_whitelisted
+import requests
+import re
 
 import frappe
 from frappe.www.printview import get_print_style
@@ -1855,3 +1857,182 @@ def get_format(doctype):
     )
 
     return formats[0] if formats else None
+
+
+#APIs to get the most recent order for WhatsApp Bot
+@frappe.whitelist(allow_guest=True)
+def most_recent_order(mobile_no, start=0, length=500):
+    try:
+        data = frappe.db.sql("""
+            SELECT
+                si.po_no as 'PO',
+                si.due_date as "Payment Due Date",
+                si.grand_total as 'Order Amount',
+                si.outstanding_amount as 'Outstanding Amount'
+            FROM `tabSales Invoice` si
+            JOIN `tabContact` c ON si.contact_person = c.name
+            WHERE c.mobile_no = %s
+            ORDER BY si.name DESC
+            LIMIT 1;
+        """, (mobile_no,), as_dict=True)
+
+        if data:
+            frappe.local.response.http_status_code = 200
+            return {
+                "status": "Success",
+                "message": data
+            }
+        else:
+            frappe.local.response.http_status_code = 404
+            return {
+                "status": "Failed",
+                "message": "Data Not Available"
+            }
+    except Exception as e:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred: " + str(e),
+        }
+
+#APIs to get all outstading order for WhatsApp Bot
+@frappe.whitelist(allow_guest=True)
+def outstanding_all_orders(mobile_no, start=0, length=500):
+    try:
+        data = frappe.db.sql("""
+            SELECT
+                si.po_no as 'PO',
+                si.due_date as "Payment Due Date",
+                si.grand_total as 'Order Amount',
+                si.outstanding_amount as 'Outstanding Amount'
+            FROM `tabSales Invoice` si
+            JOIN `tabContact` c ON si.contact_person = c.name
+            WHERE si.outstanding_amount != 0 AND c.mobile_no = %s;
+        """, (mobile_no,), as_dict=True)
+
+        if data:
+            frappe.local.response.http_status_code = 200
+            return {
+                "status": "Success",
+                "message": data
+            }
+        else:
+            frappe.local.response.http_status_code = 404
+            return {
+                "status": "Failed",
+                "message": "Data Not Available"
+            }
+    except Exception as e:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred: " + str(e),
+
+
+
+        }
+
+# APIs to get order status for whatsapp bot
+@frappe.whitelist(allow_guest=True)
+def order_status_tracking(mobile_no, start=0, length=500):
+    success_responses = []
+    any_condition_matched = False
+    
+    try:
+        data = frappe.db.sql("""
+            SELECT DISTINCT
+                q.name AS 'quotation',
+                so.name AS 'so',
+                si.name AS 'si',
+                so.docstatus AS 'docso',
+                si.docstatus AS 'docsi'
+            FROM `tabQuotation` q
+            JOIN `tabContact` c ON q.contact_person = c.name 
+            LEFT JOIN `tabSales Order` so ON q.party_name = so.customer
+            LEFT JOIN `tabSales Invoice` si ON q.party_name = si.customer
+            WHERE q.docstatus = 1 AND c.mobile_no = %s
+            ORDER BY q.name DESC, so.name DESC, si.name DESC
+            LIMIT 1;
+        """, (mobile_no,), as_dict=True)
+        
+        if data:
+            if data[0]['quotation']:
+                success_responses.append({
+                    "status": "Order Received",
+                    "quotation": data[0]['quotation']
+                })
+                any_condition_matched = True
+            if data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1:
+                success_responses.append({
+                    "status": "Order Accepted",
+                    "sales_order": data[0]['so']
+                })
+                any_condition_matched = True
+            if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
+                success_responses.append({
+                    "status": "E-WayBill Generated",
+                    "sales_invoice": data[0]['si']
+                })
+                any_condition_matched = True
+            if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
+                success_responses.append({
+                    "status": "LR Copies Uploaded",
+                    "sales_invoice": data[0]['si']
+                })
+                any_condition_matched = True
+                
+            if any_condition_matched:
+                frappe.local.response.http_status_code = 200
+                return {
+                    "status": "Success",
+                    "message": success_responses
+                }
+            else:
+                frappe.local.response.http_status_code = 404
+                return {
+                    "status": "Failed",
+                    "message": "No Matching Data Found"
+                }
+        else:
+            frappe.local.response.http_status_code = 404
+            return {
+                "status": "Failed",
+                "message": "Data Not Available"
+            }
+    except Exception as e:
+        frappe.log_error(message=frappe.get_traceback())
+        frappe.local.response.http_status_code = 500
+        return {
+            "status": "error",
+            "message": "An unexpected error occurred: " + str(e),
+        }
+        
+# Item code generation by item_group
+@frappe.whitelist(allow_guest=True)
+def new_item_code_by_item_group(item_group):
+    item = frappe.db.get_all(
+        'Item',
+        filters={'item_group': item_group},
+        fields=['name'],
+        order_by='creation desc',
+        limit=1
+    )
+    
+    if item:
+        latest_item_code = item[0]['name']
+        match = re.search(r'(\d+)$', latest_item_code)
+        if match:
+            number_str = match.group(1)
+            number_length = len(number_str)
+            incremented_number = str(int(number_str) + 1).zfill(number_length)
+            new_item_code = latest_item_code[:-number_length] + incremented_number
+        else:
+            # If no numeric part is found, append 'AA001'
+            new_item_code = latest_item_code + 'AA001'
+    else:
+        # If no items are found, create a new item code with 'AA001'
+        new_item_code = item_group.replace(" ", "").upper() + 'AA001'
+
+    return new_item_code
