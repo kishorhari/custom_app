@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "section_break_ird7u",
+  "category_id",
   "category",
   "weightage_value",
   "parent_credit_analysis",
@@ -75,12 +76,17 @@
    "fieldtype": "Table",
    "label": "Credit Condition",
    "options": "Credit Condition child"
+  },
+  {
+   "fieldname": "category_id",
+   "fieldtype": "Data",
+   "label": "Category ID"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2024-06-05 14:57:44.358413",
+ "modified": "2024-06-10 13:41:44.200328",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Credit Analysis",

@@ -16,6 +16,25 @@ frappe.ui.form.on('Customer Information', {
 					let job_id = response_data.message['job_id']
 					frm.set_value("job_id",job_id)
                     // Process the response message
+
+                }
+            }
+        });
+
+	},
+	cibil_verification:function(frm){
+		frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.send_cibil_otp',
+			args:{
+				"job_id": cur_frm.doc.job_id
+			}, 
+            callback: function(response_data) {
+				console.log("line no 32 cibil api", response_data)
+                // Handle the response
+                if (response_data.message) {
+					console.log("line no 35 cibil api",response_data.message)
+					
+
                 }
             }
         });
