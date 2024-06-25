@@ -51,3 +51,20 @@ def send_client_information(customer):
     else:
         frappe.log_error("Customer Information not found")
         return None
+
+@frappe.whitelist()
+def send_cibil_otp(job_id):
+    url = "https://aksum.proeffico.com/sendCiBILOTP"
+    payload = {
+        "job_id": job_id
+    }
+    headers = {
+        "Content-Type": "application/json"
+    }
+    
+    try:
+        response = requests.post(url, json=payload, headers=headers)
+        response.raise_for_status()
+        return response.json()  # Return the JSON response if successful
+    except requests.exceptions.RequestException as e:
+        frappe.throw(f"Failed to send OTP: {e}")

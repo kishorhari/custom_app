@@ -124,7 +124,7 @@
    "label": "CIN"
   },
   {
-   "fetch_from": "customer.gst",
+   "fetch_from": "cutomer.gst",
    "fieldname": "gst_no",
    "fieldtype": "Data",
    "label": "GST No"
@@ -245,9 +245,9 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-05-09 15:34:43.494596",
+ "modified": "2024-06-12 12:23:21.528788",
  "modified_by": "Administrator",
- "module": "Aksum",
+ "module": "aksum",
  "name": "Customer Information",
  "owner": "Administrator",
  "permissions": [
