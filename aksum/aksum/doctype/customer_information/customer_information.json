@@ -44,7 +44,9 @@
   "section_break_swa2y",
   "ack_file_upload",
   "column_break_jcn3g",
-  "bank_statement"
+  "bank_statement",
+  "section_break_cytjh",
+  "webhook_response"
  ],
  "fields": [
   {
@@ -157,7 +159,7 @@
   {
    "fieldname": "cibil_verification",
    "fieldtype": "Button",
-   "label": "CIBIL Verification"
+   "label": "CIBIL OTP"
   },
   {
    "fieldname": "column_break_jpvi2",
@@ -179,7 +181,7 @@
   {
    "fieldname": "gst_verification",
    "fieldtype": "Button",
-   "label": "GST Verification"
+   "label": "GST OTP"
   },
   {
    "fieldname": "column_break_19jmd",
@@ -241,11 +243,20 @@
    "fieldname": "bank_statement",
    "fieldtype": "Attach",
    "label": "Bank Statement"
+  },
+  {
+   "fieldname": "section_break_cytjh",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "webhook_response",
+   "fieldtype": "Code",
+   "label": "Webhook Response"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-06-12 12:23:21.528788",
+ "modified": "2024-06-24 14:43:21.547629",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Customer Information",

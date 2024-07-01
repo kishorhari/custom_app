@@ -7,6 +7,7 @@ import json
 from frappe import _
 from frappe.utils import formatdate
 from frappe.model.document import Document
+from frappe.utils.file_manager import save_file
 
 class CustomerInformation(Document):
 	pass
@@ -52,19 +53,142 @@ def send_client_information(customer):
         frappe.log_error("Customer Information not found")
         return None
 
+# Send CIBIL OTP   
 @frappe.whitelist()
 def send_cibil_otp(job_id):
     url = "https://aksum.proeffico.com/sendCiBILOTP"
     payload = {
         "job_id": job_id
     }
-    headers = {
-        "Content-Type": "application/json"
+    
+    try:
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if "referenceId" in data and "responseMessage" in data:
+            return {
+                "referenceId": data["referenceId"],
+                "responseMessage": data["responseMessage"],
+                "job_id": data["job_id"]
+            }
+        else:
+            frappe.throw(_("Unexpected response structure from the API."))
+    
+    except requests.exceptions.RequestException as e:
+        frappe.throw(_("Failed to send OTP: {0}").format(str(e)))
+
+# Verify Cibil OTP
+@frappe.whitelist()    
+def verify_cibil_otp(job_id, reference_id, otp):
+    url = "https://aksum.proeffico.com/verifyCibilOTP"
+    payload = {
+        "job_id": job_id,
+        "referenceId": reference_id,
+        "otp": otp
     }
     
     try:
-        response = requests.post(url, json=payload, headers=headers)
+        response = requests.post(url, json=payload)
         response.raise_for_status()
-        return response.json()  # Return the JSON response if successful
+        
+        data = response.json()
+        
+        if "responseMessage" in data:
+            return {
+                "responseMessage": data["responseMessage"],
+                "job_id": data["job_id"]
+            }
+        else:
+            frappe.throw(_("Unexpected response structure from the API."))
+    
     except requests.exceptions.RequestException as e:
-        frappe.throw(f"Failed to send OTP: {e}")
+        frappe.throw(_("Failed to verify OTP: {0}").format(str(e)))
+        
+# Sned GST OTP   
+@frappe.whitelist()
+def send_gst_otp(job_id):
+    url = "https://aksum.proeffico.com/sendCiBILOTP"
+    payload = {
+        "job_id": job_id
+    }
+    
+    try:
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if "referenceId" in data and "responseMessage" in data:
+            return {
+                "referenceId": data["referenceId"],
+                "responseMessage": data["responseMessage"],
+                "job_id": data["job_id"]
+            }
+        else:
+            frappe.throw(_("Unexpected response structure from the API."))
+    
+    except requests.exceptions.RequestException as e:
+        frappe.throw(_("Failed to send OTP: {0}").format(str(e)))
+        
+# verify GST OTP   
+@frappe.whitelist(allow_guest=True)
+def verify_gst_otp(gstin, otp, job_id):
+    url = "https://aksum.proeffico.com/verifygstOTP"
+    payload = {
+        "gstin": [gstin],
+        "otp": [otp],
+        "job_id": job_id
+    }
+    
+    try:
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        if "referenceId" in data and "responseMessage" in data:
+            return {
+                "referenceId": data["referenceId"],
+                "responseMessage": data["responseMessage"],
+                "job_id": data.get("job_id", job_id)  # Use returned job_id or the input one if not returned
+            }
+        else:
+            frappe.throw(_("Unexpected response structure from the API."))
+    
+    except requests.exceptions.RequestException as e:
+        frappe.throw(_("Failed to verify OTP: {0}").format(str(e)))
+
+# Check eligibility
+@frappe.whitelist(allow_guest=True)
+def eligibility_check(job_id, bank_file, gst_otp_verified, cibil_otp_verified, referenceid_cibil, webhookurl):
+    url = "https://aksum.proeffico.com/eligibiltyCheck"
+    
+    # Save the file to the file system
+    file_doc = save_file(bank_file.filename, bank_file.read(), None, is_private=1)
+    
+    # Prepare the payload
+    payload = {
+        "job_id": job_id,
+        "bank_file": file_doc.file_url,
+        "gst_otp_verified": gst_otp_verified,
+        "cibil_otp_verified": cibil_otp_verified,
+        "referenceid_cibil": referenceid_cibil,
+        "webhookurl": webhookurl
+    }
+    
+    files = {'bank_file': (bank_file.filename, open(file_doc.file_url, 'rb'))}
+    
+    try:
+        response = requests.post(url, data=payload, files=files)
+        response.raise_for_status()
+        
+        data = response.json()
+        
+        return {
+            "status": "success",
+            "data": data
+        }
+    except requests.exceptions.RequestException as e:
+        frappe.throw(_("Failed to send request: {0}").format(str(e)))

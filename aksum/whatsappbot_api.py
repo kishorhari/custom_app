@@ -4,7 +4,7 @@ import json
 from frappe import _
 
 @frappe.whitelist(allow_guest=True)
-def create_yellow_ai_user(first_name, user_id, phone):
+def create_yellow_ai_user(first_name,user_id,phone):
     # Define the API URL and headers
     api_url = "https://cloud.yellow.ai/cdp/api/v1/user?bot=x1711013499054"
     headers = {
@@ -22,12 +22,14 @@ def create_yellow_ai_user(first_name, user_id, phone):
     try:
         # Make the POST request to the Yellow.ai API
         response = requests.post(api_url, json=payload, headers=headers)
-        
+        # return response.error_code
         # Check if the request was successful
-        if response.status_code == 200:
+        if response.status_code == 201:
             return {"status": "success", "message": "User created successfully in Yellow.ai"}
-        else:
+        elif response.status_code == 406:
             return {"status": "failure", "message": f"Failed to create user. Status code: {response.status_code}, Response: {response.text}"}
+        else:
+            return {"status": "failure", "message": f"Unexpected status code: {response.status_code}, Response: {response.text}"}
     except Exception as e:
         return {"status": "error", "message": f"An error occurred while creating the user: {str(e)}"}
 
@@ -55,8 +57,8 @@ def send_quotation_whatsapp(customer_number, quotation_id):
     url = "https://cloud.yellow.ai/cdp/api/v1/event?bot=x1711013499054"
     
     response = requests.post(url, headers=headers, data=json.dumps(payload))
-    
-    if response.status_code == 200:
+    # return response
+    if response.status_code == 201:
         return {"status": "success", "message": "Quotation sent successfully"}
     else:
         return {"status": "error", "message": "Failed to send quotation", "details": response.text}
@@ -141,7 +143,7 @@ def send_enquiry_new_customer(products, location, company_name, mobile_number):
         return {"status": "error","message": _("An error has occurred: ") + str(e)}
     
 # for existing customer
-@frappe.whitelist()
+@frappe.whitelist(allow_guest = True)
 def send_enquiry_existing_customer(products, location,mobile_no):
     if not products or not products.get("list"):
         frappe.local.response.http_status_code = 400
