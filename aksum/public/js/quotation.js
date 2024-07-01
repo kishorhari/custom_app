@@ -20,9 +20,19 @@ frappe.ui.form.on("Quotation", {
                     "phone": formatted_phone
                 },
                 callback: function (response_data) {
-                    // If user already exists or creation is successful
-                    if (response_data.message || response_data.error_code === 'USER_ALREADY_EXISTS') {
-                        send_quotation_via_whatsapp(frm, formatted_phone);
+                    console.log(response_data.message['status']);
+            
+                    // If user creation is successful or fails due to user already existing
+                    if (response_data.message['status'] == "failure" || response_data.message['status'] == "success") {
+                        send_quotation_via_whatsapp(frm, formatted_phone, function (error, response) {
+                            if (error) {
+                                console.error("Error sending quotation via WhatsApp:", error);
+                                
+                            } else {
+                                console.log("Quotation sent via WhatsApp successfully:", response);
+                                
+                            }
+                        });
                     }
                 }
             });
@@ -30,7 +40,7 @@ frappe.ui.form.on("Quotation", {
     }
 });
 
-function send_quotation_via_whatsapp(frm, formatted_phone) {
+function send_quotation_via_whatsapp(frm, formatted_phone, callback) {
     frappe.call({
         method: 'aksum.whatsappbot_api.send_quotation_whatsapp',
         args: {
@@ -38,13 +48,15 @@ function send_quotation_via_whatsapp(frm, formatted_phone) {
             "quotation_id": frm.doc.name
         },
         callback: function (response_data) {
-            // Handle the response
             if (response_data.message) {
                 frappe.msgprint({
                     title: __('WhatsApp Quotation'),
                     indicator: 'green',
-                    message: __('Quotation has been sent to the Customer WhatsApp')
+                    message: __('Quotation sent via WhatsApp successfully')
                 });
+                callback(null, response_data.message);
+            } else {
+                callback('Failed to send quotation via WhatsApp', null);
             }
         }
     });
