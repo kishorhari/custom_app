@@ -1861,130 +1861,53 @@ def get_format(doctype):
 
 #APIs to get the most recent order for WhatsApp Bot
 @frappe.whitelist(allow_guest=True)
-def most_recent_order(mobile_no, start=0, length=500):
-    try:
-        data = frappe.db.sql("""
-            SELECT
-                si.po_no as 'PO',
-                si.due_date as "Payment Due Date",
-                si.grand_total as 'Order Amount',
-                si.outstanding_amount as 'Outstanding Amount'
-            FROM `tabSales Invoice` si
-            JOIN `tabContact` c ON si.contact_person = c.name
-            WHERE c.mobile_no = %s
-            ORDER BY si.name DESC
-            LIMIT 1;
-        """, (mobile_no,), as_dict=True)
-
-        if data:
-            frappe.local.response.http_status_code = 200
-            return {
-                "status": "Success",
-                "message": data
-            }
-        else:
-            frappe.local.response.http_status_code = 404
-            return {
-                "status": "Failed",
-                "message": "Data Not Available"
-            }
-    except Exception as e:
-        frappe.log_error(message=frappe.get_traceback())
-        frappe.local.response.http_status_code = 500
-        return {
-            "status": "error",
-            "message": "An unexpected error occurred: " + str(e),
-        }
-
-#APIs to get all outstading order for WhatsApp Bot
-@frappe.whitelist(allow_guest=True)
-def outstanding_all_orders(mobile_no, start=0, length=500):
-    try:
-        data = frappe.db.sql("""
-            SELECT
-                si.po_no as 'PO',
-                si.due_date as "Payment Due Date",
-                si.grand_total as 'Order Amount',
-                si.outstanding_amount as 'Outstanding Amount'
-            FROM `tabSales Invoice` si
-            JOIN `tabContact` c ON si.contact_person = c.name
-            WHERE si.outstanding_amount != 0 AND c.mobile_no = %s;
-        """, (mobile_no,), as_dict=True)
-
-        if data:
-            frappe.local.response.http_status_code = 200
-            return {
-                "status": "Success",
-                "message": data
-            }
-        else:
-            frappe.local.response.http_status_code = 404
-            return {
-                "status": "Failed",
-                "message": "Data Not Available"
-            }
-    except Exception as e:
-        frappe.log_error(message=frappe.get_traceback())
-        frappe.local.response.http_status_code = 500
-        return {
-            "status": "error",
-            "message": "An unexpected error occurred: " + str(e),
-
-
-
-        }
-
-# APIs to get order status for whatsapp bot
-@frappe.whitelist(allow_guest=True)
 def order_status_tracking(mobile_no, start=0, length=500):
     success_responses = []
     any_condition_matched = False
-    
+
     try:
         data = frappe.db.sql("""
             SELECT DISTINCT
-                q.name AS 'quotation',
-                so.name AS 'so',
+                so.po_no AS 'customerpo',
+                so.name as 'so',
+                si.po_no AS 'sicustomerpo',
                 si.name AS 'si',
                 so.docstatus AS 'docso',
                 si.docstatus AS 'docsi'
-            FROM `tabQuotation` q
-            JOIN `tabContact` c ON q.contact_person = c.name 
-            LEFT JOIN `tabSales Order` so ON q.party_name = so.customer
-            LEFT JOIN `tabSales Invoice` si ON q.party_name = si.customer
-            WHERE q.docstatus = 1 AND c.mobile_no = %s
-            ORDER BY q.name DESC, so.name DESC, si.name DESC
+            FROM `tabSales Order` so
+            JOIN `tabContact` c ON so.contact_person = c.name 
+            LEFT JOIN `tabSales Invoice` si ON so.customer = si.customer
+            WHERE so.docstatus = 1 AND c.mobile_no = %s
+            ORDER BY so.name DESC, si.name DESC
             LIMIT 1;
         """, (mobile_no,), as_dict=True)
-        
+        # return data
         if data:
-            if data[0]['quotation']:
-                success_responses.append({
-                    "status": "Order Received",
-                    "quotation": data[0]['quotation']
-                })
-                any_condition_matched = True
-            if data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1:
-                success_responses.append({
+            # Iterate through the data to find the latest status
+            if data[0]['so']:
+                latest_status = {
                     "status": "Order Accepted",
-                    "sales_order": data[0]['so']
-                })
+                    "po": data[0]['customerpo']
+                }
                 any_condition_matched = True
-            if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
-                success_responses.append({
-                    "status": "E-WayBill Generated",
-                    "sales_invoice": data[0]['si']
-                })
+
+            if data[0]['si'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
+                latest_status = {
+                    "status": "Order Dispatched Started",
+                    "po": data[0]['sicustomerpo']
+                }
                 any_condition_matched = True
-            if data[0]['si'] and data[0]['so'] and data[0]['quotation'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
-                success_responses.append({
-                    "status": "LR Copies Uploaded",
-                    "sales_invoice": data[0]['si']
-                })
+
+            if data[0]['si'] and data[0]['docso'] == 1 and data[0]['docsi'] == 1:
+                latest_status = {
+                    "status": "Order delivery accepted by customer",
+                    "po": data[0]['sicustomerpo']
+                }
                 any_condition_matched = True
-                
+
             if any_condition_matched:
                 frappe.local.response.http_status_code = 200
+                success_responses.append(latest_status)
                 return {
                     "status": "Success",
                     "message": success_responses
@@ -2008,6 +1931,7 @@ def order_status_tracking(mobile_no, start=0, length=500):
             "status": "error",
             "message": "An unexpected error occurred: " + str(e),
         }
+
         
 # Item code generation by item_group
 @frappe.whitelist(allow_guest=True)

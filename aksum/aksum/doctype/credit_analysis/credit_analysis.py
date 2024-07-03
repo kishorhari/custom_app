@@ -21,7 +21,7 @@ def get_credit_analysis_tree():
         }
     # Find all root nodes where parent_credit_analysis is None
     root_nodes = frappe.get_all("Credit Analysis", filters={"old_parent": ""}, fields=["name"])
-
+    # return root_nodes
     if root_nodes:
         # Fetch the entire tree starting from each root node
         tree = [fetch_node(root.name) for root in root_nodes]
