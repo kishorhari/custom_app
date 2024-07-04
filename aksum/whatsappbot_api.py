@@ -22,8 +22,6 @@ def create_yellow_ai_user(first_name,user_id,phone):
     try:
         # Make the POST request to the Yellow.ai API
         response = requests.post(api_url, json=payload, headers=headers)
-        # return response.error_code
-        # Check if the request was successful
         if response.status_code == 201:
             return {"status": "success", "message": "User created successfully in Yellow.ai"}
         elif response.status_code == 406:
