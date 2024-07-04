@@ -26,7 +26,7 @@
   "address",
   "job_id",
   "section_break_incmz",
-  "cibil_verification",
+  "cibil_otp",
   "column_break_jpvi2",
   "enter_otp_for_cibil",
   "column_break_1cnrr",
@@ -34,7 +34,7 @@
   "column_break_m4zvv",
   "cibil_otp_verified",
   "section_break_ctciw",
-  "gst_verification",
+  "gst_otp",
   "column_break_19jmd",
   "enter_otp_for_gst",
   "column_break_pqby9",
@@ -46,7 +46,9 @@
   "column_break_jcn3g",
   "bank_statement",
   "section_break_cytjh",
-  "webhook_response"
+  "webhook_response",
+  "section_break_iglev",
+  "reference_id"
  ],
  "fields": [
   {
@@ -157,11 +159,6 @@
    "label": "OTP and Authentication"
   },
   {
-   "fieldname": "cibil_verification",
-   "fieldtype": "Button",
-   "label": "CIBIL OTP"
-  },
-  {
    "fieldname": "column_break_jpvi2",
    "fieldtype": "Column Break"
   },
@@ -177,11 +174,6 @@
   {
    "fieldname": "section_break_ctciw",
    "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "gst_verification",
-   "fieldtype": "Button",
-   "label": "GST OTP"
   },
   {
    "fieldname": "column_break_19jmd",
@@ -252,11 +244,30 @@
    "fieldname": "webhook_response",
    "fieldtype": "Code",
    "label": "Webhook Response"
+  },
+  {
+   "fieldname": "cibil_otp",
+   "fieldtype": "Button",
+   "label": "CIBIL OTP"
+  },
+  {
+   "fieldname": "gst_otp",
+   "fieldtype": "Button",
+   "label": "GST OTP"
+  },
+  {
+   "fieldname": "section_break_iglev",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "reference_id",
+   "fieldtype": "Data",
+   "label": "Reference ID"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-06-24 14:43:21.547629",
+ "modified": "2024-07-04 17:14:06.256479",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Customer Information",

@@ -1,43 +1,157 @@
 // Copyright (c) 2024, Aksum Trademart Pvt Ltd and contributors
 // For license information, please see license.txt
+frappe.ui.form.on('Customer Information', {
+	// refresh: function(frm) {
+	// 	frappe.call({
+    //         method: 'aksum.aksum.doctype.customer_information.customer_information.send_client_information',
+	// 		args:{
+	// 			"customer": cur_frm.doc.customer
+	// 		}, 
+    //         callback: function(response_data) {
+	// 			console.log("lineno 12", response_data)
+    //             // Handle the response
+    //             if (response_data.message) {
+	// 				console.log("i am here",response_data.message['job_id'])
+	// 				let job_id = response_data.message['job_id']
+	// 				frm.set_value("job_id",job_id)
+    //             }
+    //         }
+    //     });
 
-// frappe.ui.form.on('Customer Information', {
-// 	refresh: function(frm) {
-// 		frappe.call({
-//             method: 'aksum.aksum.doctype.customer_information.customer_information.send_client_information',
-// 			args:{
-// 				"customer": cur_frm.doc.customer
-// 			}, 
-//             callback: function(response_data) {
-// 				console.log("hari", response_data)
-//                 // Handle the response
-//                 if (response_data.message) {
-// 					console.log("i am here",response_data.message['job_id'])
-// 					let job_id = response_data.message['job_id']
-// 					frm.set_value("job_id",job_id)
-//                     // Process the response message
+	// },
+	// CIBIL OTP Generation
+    cibil_otp: function(frm) {
+        console.log("Initiating CIBIL verification");
+        frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.send_cibil_otp',
+            args: {
+                "job_id": frm.doc.job_id
+            },
+            callback: function(response_data) {
+                console.log("CIBIL API response:", response_data);
+                
+                if (response_data.message) {
+                    console.log("CIBIL API response message:", response_data.message);
+                    frappe.msgprint({
+                        title: __('CIBIL Verification'),
+                        message: __('OTP sent successfully'),
+                        indicator: 'green'
+                    });
 
-//                 }
-//             }
-//         });
+                } else {
+                    console.log("CIBIL API response has no message");
+                    frappe.msgprint({
+                        title: __('CIBIL Verification'),
+                        message: __('Failed to send OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            },
+            error: function(error) {
+                console.log("CIBIL API call error:", error);
+                frappe.msgprint({
+                    title: __('CIBIL Verification'),
+                    message: __('Failed to send OTP. Please check the logs for more details.'),
+                    indicator: 'red'
+                });
+            }
+        });
+    },
+	// Verify CIBIL OTP
+	verify_cibil:function(frm){
+		frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.verify_cibil_otp',
+			args:{
+				"job_id": cur_frm.doc.job_id,
+				"otp":cur_frm.doc.enter_otp_for_cibil,
+                "reference_id": cur_frm.doc.reference_id
+			}, 
+            callback: function(response_data) {
+				console.log("line no 32 cibil api", response_data)
+                // Handle the response
+                if (response_data.message) {
+                    frappe.msgprint({
+                        title: __('CIBIL OTP Verification'),
+                        message: __('CIBIL OTP verify successfully'),
+                        indicator: 'green'
+                    });
+                frm.set_value("cibil_otp_verified","Yes")
+                } else {
+                    console.log("CIBIL API response has no message");
+                    frappe.msgprint({
+                        title: __('CIBIL OTP Verification'),
+                        message: __('Failed to Verify CIBIL OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            }
+        });
+	},
+	// GST OTP Generation
+	gst_otp:function(frm){
+		console.log("here i am")
+		frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.send_cibil_otp',
+			args:{
+				"job_id": cur_frm.doc.job_id
+			},
+            callback: function(response_data) {
+                console.log("GST API response:", response_data);
+                
+                if (response_data.message) {
+                    console.log("GST API response message:", response_data.message);
+                    frappe.msgprint({
+                        title: __('GST Verification'),
+                        message: __('OTP sent successfully'),
+                        indicator: 'green'
+                    });
 
-// 	},
-// 	cibil_verification:function(frm){
-// 		frappe.call({
-//             method: 'aksum.aksum.doctype.customer_information.customer_information.send_cibil_otp',
-// 			args:{
-// 				"job_id": cur_frm.doc.job_id
-// 			}, 
-//             callback: function(response_data) {
-// 				console.log("line no 32 cibil api", response_data)
-//                 // Handle the response
-//                 if (response_data.message) {
-// 					console.log("line no 35 cibil api",response_data.message)
-					
-
-//                 }
-//             }
-//         });
-
-// 	}
-// });
+                } else {
+                    console.log("GST API response has no message");
+                    frappe.msgprint({
+                        title: __('GST Verification'),
+                        message: __('Failed to send OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            },
+            error: function(error) {
+                console.log("GST API call error:", error);
+                frappe.msgprint({
+                    title: __('GST Verification'),
+                    message: __('Failed to send OTP. Please check the logs for more details.'),
+                    indicator: 'red'
+                });
+            }
+        });
+	},
+    verify:function(frm){
+        frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.verify_gst_otp',
+            args:{
+                "gstin":cur_frm.doc.gst_no,
+                "job_id": cur_frm.doc.job_id,
+                "otp":cur_frm.doc.enter_otp_for_cibil
+            }, 
+            callback: function(response_data) {
+                console.log("insidegstverify", response_data)
+                // Handle the response
+                if (response_data.message) {
+                    frappe.msgprint({
+                        title: __('GST OTP Verification'),
+                        message: __('GST OTP verify successfully'),
+                        indicator: 'green'
+                    });
+                frm.set_value("gst_otp_verified","Yes")
+                } else {
+                    console.log("GST API response has no message");
+                    frappe.msgprint({
+                        title: __('GST OTP Verification'),
+                        message: __('Failed to Verify GST OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            }
+        });
+    }
+});

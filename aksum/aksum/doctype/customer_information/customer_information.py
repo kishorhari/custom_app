@@ -60,13 +60,13 @@ def send_cibil_otp(job_id):
     payload = {
         "job_id": job_id
     }
-    
+
     try:
         response = requests.post(url, json=payload)
         response.raise_for_status()
-        
+
         data = response.json()
-        
+        return data
         if "referenceId" in data and "responseMessage" in data:
             return {
                 "referenceId": data["referenceId"],
@@ -75,7 +75,7 @@ def send_cibil_otp(job_id):
             }
         else:
             frappe.throw(_("Unexpected response structure from the API."))
-    
+
     except requests.exceptions.RequestException as e:
         frappe.throw(_("Failed to send OTP: {0}").format(str(e)))
 
@@ -104,7 +104,7 @@ def verify_cibil_otp(job_id, reference_id, otp):
             frappe.throw(_("Unexpected response structure from the API."))
     
     except requests.exceptions.RequestException as e:
-        frappe.throw(_("Failed to verify OTP: {0}").format(str(e)))
+        frappe.throw(_("Failed to verify OTP").format(str(e)))
         
 # Sned GST OTP   
 @frappe.whitelist()
@@ -135,6 +135,7 @@ def send_gst_otp(job_id):
 # verify GST OTP   
 @frappe.whitelist(allow_guest=True)
 def verify_gst_otp(gstin, otp, job_id):
+    return verify_gst_otp
     url = "https://aksum.proeffico.com/verifygstOTP"
     payload = {
         "gstin": [gstin],
