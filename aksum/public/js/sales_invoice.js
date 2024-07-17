@@ -42,7 +42,5 @@ frappe.ui.form.on("Sales Invoice", {
                 }
             }
         });
-
-        frappe.validated = false;
     }
 })
