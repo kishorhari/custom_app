@@ -13,50 +13,74 @@
   "sales_invoice",
   "column_break_h3dau",
   "date_of_delivery",
-  "upload_pod"
+  "upload_pod",
+  "amended_from"
  ],
  "fields": [
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",
+   "hidden": 1,
    "label": "Naming Series"
   },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Customer",
-   "options": "Customer"
+   "options": "Customer",
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "fetch_from": "customer.name",
    "fieldname": "customer_name",
    "fieldtype": "Data",
-   "label": "Customer Name"
+   "in_list_view": 1,
+   "label": "Customer Name",
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "fieldname": "sales_invoice",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Sales Invoice",
-   "options": "Sales Invoice"
+   "options": "Sales Invoice",
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "fieldname": "date_of_delivery",
    "fieldtype": "Date",
-   "label": "Date of Delivery"
+   "in_list_view": 1,
+   "label": "Date of Delivery",
+   "reqd": 1
   },
   {
    "fieldname": "upload_pod",
    "fieldtype": "Attach",
-   "label": "Upload POD"
+   "label": "Upload POD",
+   "reqd": 1
   },
   {
    "fieldname": "column_break_h3dau",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "POD",
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2024-07-03 14:03:03.248327",
+ "modified": "2024-07-17 14:28:07.434267",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "POD",
