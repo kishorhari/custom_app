@@ -6,10 +6,16 @@ from frappe import _
 @frappe.whitelist(allow_guest=True)
 def create_yellow_ai_user(first_name,user_id,phone):
     # Define the API URL and headers
-    api_url = "https://cloud.yellow.ai/cdp/api/v1/user?bot=x1711013499054"
+    api_url = "https://cloud.yellow.ai/cdp/api/v1/user?bot=x1710750357379"
+    # testing header
+    # headers = {
+    #     "Content-Type": "application/json",
+    #     # "X-Api-Key": "qpkhT1p7g40vS5L7Co8Yjyyh5jqr7hLaCaXT7rBk"
+    # }
+    # production header
     headers = {
         "Content-Type": "application/json",
-        "X-Api-Key": "qpkhT1p7g40vS5L7Co8Yjyyh5jqr7hLaCaXT7rBk"
+        "X-Api-Key": "xErLm-S8sCYX6lBnmg9dULRi2o-TPXDX8YuHgHYa"
     }
 
     # Define the payload
