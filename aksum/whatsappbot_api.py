@@ -55,10 +55,10 @@ def send_quotation_whatsapp(customer_number, quotation_id):
     
     headers = {
         'Content-Type': 'application/json',
-        'X-Api-Key': 'qpkhT1p7g40vS5L7Co8Yjyyh5jqr7hLaCaXT7rBk'
+        'X-Api-Key': 'xErLm-S8sCYX6lBnmg9dULRi2o-TPXDX8YuHgHYa'
     }
     
-    url = "https://cloud.yellow.ai/cdp/api/v1/event?bot=x1711013499054"
+    url = "https://cloud.yellow.ai/cdp/api/v1/event?bot=x1710750357379"
     
     response = requests.post(url, headers=headers, data=json.dumps(payload))
     # return response
