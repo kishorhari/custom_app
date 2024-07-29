@@ -7,7 +7,9 @@
  "engine": "InnoDB",
  "field_order": [
   "customer",
-  "customer_name",
+  "first_name",
+  "middle_name",
+  "last_name",
   "mobile",
   "email",
   "state",
@@ -25,6 +27,7 @@
   "bank_name",
   "address",
   "job_id",
+  "gst_user_name",
   "section_break_incmz",
   "cibil_otp",
   "column_break_jpvi2",
@@ -48,7 +51,8 @@
   "section_break_cytjh",
   "webhook_response",
   "section_break_iglev",
-  "reference_id"
+  "reference_id",
+  "webhookurl"
  ],
  "fields": [
   {
@@ -56,12 +60,6 @@
    "fieldtype": "Link",
    "label": "Customer",
    "options": "Customer"
-  },
-  {
-   "fetch_from": "customer.customer_name",
-   "fieldname": "customer_name",
-   "fieldtype": "Data",
-   "label": "Customer Name"
   },
   {
    "fieldname": "mobile",
@@ -122,7 +120,6 @@
    "options": "Gender"
   },
   {
-   "fetch_from": "customer.cin",
    "fieldname": "cin",
    "fieldtype": "Data",
    "label": "CIN"
@@ -263,11 +260,36 @@
    "fieldname": "reference_id",
    "fieldtype": "Data",
    "label": "Reference ID"
+  },
+  {
+   "fieldname": "webhookurl",
+   "fieldtype": "Data",
+   "label": "Webhook URL"
+  },
+  {
+   "fieldname": "gst_user_name",
+   "fieldtype": "Data",
+   "label": "GST User Name"
+  },
+  {
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "label": "First Name"
+  },
+  {
+   "fieldname": "middle_name",
+   "fieldtype": "Data",
+   "label": "Middle Name"
+  },
+  {
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-07-04 17:14:06.256479",
+ "modified": "2024-07-29 14:22:54.020819",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Customer Information",

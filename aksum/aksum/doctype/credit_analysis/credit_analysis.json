@@ -86,7 +86,7 @@
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2024-06-10 13:41:44.200328",
+ "modified": "2024-07-10 15:34:53.311044",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Credit Analysis",
@@ -107,5 +107,6 @@
   }
  ],
  "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_order": "DESC",
+ "track_changes": 1
 }

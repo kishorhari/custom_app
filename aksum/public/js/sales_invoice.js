@@ -13,35 +13,36 @@ frappe.ui.form.on("Sales Invoice", {
             }, __("Create"));
         }
 	},
+    
     before_save: function(frm) {
         // Initial validation flag
-        // frappe.validated = true;
-        // if(frm.doc.return_against == 1){
-        //     frappe.call({
-        //         method: "frappe.client.get_list",
-        //         args: {
-        //             doctype: "Sales Invoice",
-        //             fields: ["name"],
-        //             filters: {
-        //                 return_against: frm.doc.return_against,
-        //                 docstatus : 1
-        //             },
-        //             limit_page_length: 10
-        //         },
-        //         callback: function(r) {
-        //             console.log(r.message)
-        //             if (r.message && r.message.length > 0 && frm.doc.return_against == 1) {
-        //                 // If condition is met, invalidate the save operation
-        //                 frappe.validated = false;
-        //                 frappe.msgprint({
-        //                     title: __('Sales Return'),
-        //                     message: __('Credit Note against this Invoice is already created.'),
-        //                     indicator: 'red'
-        //                 });
-        //                 frappe.set_route("List", "Sales Invoice");
-        //             }
-        //         }
-        //     });
-        // }
+        frappe.validated = true;
+        if(frm.doc.return_against == 1){
+            frappe.call({
+                method: "frappe.client.get_list",
+                args: {
+                    doctype: "Sales Invoice",
+                    fields: ["name"],
+                    filters: {
+                        reference_number: frm.doc.reference_number,
+                        docstatus : 1
+                    },
+                    limit_page_length: 10
+                },
+                callback: function(r) {
+                    console.log(r.message)
+                    if (r.message && r.message.length > 0 && frm.doc.return_against) {
+                        // If condition is met, invalidate the save operation
+                        frappe.validated = false;
+                        frappe.msgprint({
+                            title: __('Sales Return'),
+                            message: __('Credit Note against this Invoice is already created.'),
+                            indicator: 'red'
+                        });
+                        frappe.set_route("List", "Sales Invoice");
+                    }
+                }
+            });
+        }
     }
 })

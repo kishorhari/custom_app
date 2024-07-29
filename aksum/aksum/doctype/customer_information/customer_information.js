@@ -1,24 +1,60 @@
 // Copyright (c) 2024, Aksum Trademart Pvt Ltd and contributors
 // For license information, please see license.txt
 frappe.ui.form.on('Customer Information', {
-	// refresh: function(frm) {
-	// 	frappe.call({
-    //         method: 'aksum.aksum.doctype.customer_information.customer_information.send_client_information',
-	// 		args:{
-	// 			"customer": cur_frm.doc.customer
-	// 		}, 
-    //         callback: function(response_data) {
-	// 			console.log("lineno 12", response_data)
-    //             // Handle the response
-    //             if (response_data.message) {
-	// 				console.log("i am here",response_data.message['job_id'])
-	// 				let job_id = response_data.message['job_id']
-	// 				frm.set_value("job_id",job_id)
-    //             }
-    //         }
-    //     });
+	refresh: function(frm) {
+        // Add custom button "Sbmit" for submit the request
+        frm.add_custom_button(__('Submit'), function() {
+            frappe.call({
+                method: 'aksum.aksum.doctype.customer_information.customer_information.send_client_information',
+                args:{
+                    "customer": cur_frm.doc.customer
+                }, 
+                callback: function(response_data) {
+                console.log("lineno 12", response_data)
+                    // Handle the response
+                    if (response_data.message) {
+                        console.log("i am here",response_data.message['job_id'])
+                        let job_id = response_data.message['job_id']
+                        frm.set_value("job_id",job_id)
+                    }
+                }
+             });
+        })
+        // Custom button for check eligibility
+        if (frm.doc.cibil_otp_verified == 'Yes' && frm.doc.gst_otp_verified == 'Yes') {
+            if (!frm.custom_buttons['Check Eligibility']) {
+                frm.add_custom_button(__('Check Eligibility'), function() {
+                    // call check eligibility api
+                    frappe.msgprint(__('Eligibility Checked'));
+                    frappe.call({
+                        method: 'aksum.aksum.doctype.customer_information.customer_information.eligibility_check',
+                        args: {
+                            job_id: frm.doc.job_id,
+                            file_url: frm.doc.bank_statement,
+                            gst_otp_verified: frm.doc.gst_otp_verified,
+                            cibil_otp_verified: frm.doc.cibil_otp_verified,
+                            referenceid_cibil: frm.doc.reference_id,
+                            webhookurl: frm.doc.webhookurl
+                        },
+                        callback: function(r) {
+                            console.log("response",r.message)
+                            if (r.message.status === 'success') {
+                                frappe.msgprint(__('Eligibility checked successfully'));
+                                console.log(r.message.data);
+                            } else {
+                                frappe.msgprint(__('Eligibility check failed'));
+                            }
+                        },
+                        error: function(r) {
+                            frappe.msgprint(__('Failed to check eligibility: ') + r.message);
+                        }
+                    });
+                })
+            }
+        }
+	
 
-	// },
+	},
 	// CIBIL OTP Generation
     cibil_otp: function(frm) {
         console.log("Initiating CIBIL verification");
@@ -91,9 +127,10 @@ frappe.ui.form.on('Customer Information', {
 	gst_otp:function(frm){
 		console.log("here i am")
 		frappe.call({
-            method: 'aksum.aksum.doctype.customer_information.customer_information.send_cibil_otp',
+            method: 'aksum.aksum.doctype.customer_information.customer_information.send_gst_otp',
 			args:{
-				"job_id": cur_frm.doc.job_id
+				"job_id": cur_frm.doc.job_id,
+                "gst_user_name": cur_frm.doc.gst_user_name
 			},
             callback: function(response_data) {
                 console.log("GST API response:", response_data);
@@ -125,18 +162,22 @@ frappe.ui.form.on('Customer Information', {
             }
         });
 	},
+    // Verify GST OTP
     verify:function(frm){
         frappe.call({
             method: 'aksum.aksum.doctype.customer_information.customer_information.verify_gst_otp',
             args:{
                 "gstin":cur_frm.doc.gst_no,
                 "job_id": cur_frm.doc.job_id,
-                "otp":cur_frm.doc.enter_otp_for_cibil
+                "otp":cur_frm.doc.enter_otp_for_gst
             }, 
             callback: function(response_data) {
                 console.log("insidegstverify", response_data)
+
                 // Handle the response
-                if (response_data.message) {
+                if (response_data.message['responseCode'] == "SAC041") {
+                    frm.set_value("gst_otp_verified","Yes")
+                    frm.save()
                     frappe.msgprint({
                         title: __('GST OTP Verification'),
                         message: __('GST OTP verify successfully'),

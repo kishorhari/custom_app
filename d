@@ -1,0 +1,16 @@
+core.repositoryformatversion=0
+core.filemode=true
+core.bare=false
+core.logallrefupdates=true
+remote.upstream.url=https://github.com/AKSUM-Trademart/aksum.git
+remote.upstream.fetch=+refs/heads/production:refs/remotes/upstream/production
+branch.production.remote=upstream
+branch.production.merge=refs/heads/production
+remote.origin.url=https://github.com/AKSUM-Trademart/aksum.git
+remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+branch.hari_staging.remote=origin
+branch.hari_staging.merge=refs/heads/hari_staging
+branch.hari_develop.remote=origin
+branch.hari_develop.merge=refs/heads/hari_develop
+branch.staging.remote=origin
+branch.staging.merge=refs/heads/staging
