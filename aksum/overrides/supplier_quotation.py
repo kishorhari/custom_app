@@ -136,5 +136,6 @@ def make_quotation(source_name, target_doc=None):
         if opp:
             doclist.party_name = frappe.get_value("Opportunity", opp, "party_name")
             doclist.terms_and_conditions_for_customer = frappe.db.get("Opportunity", opp).get("terms_and_conditions_for_customer")
+            doclist.contact_person = frappe.get_value("Opportunity", opp, "contact_person")
 
     return doclist

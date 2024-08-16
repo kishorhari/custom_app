@@ -8,6 +8,7 @@ from frappe import _
 from frappe.utils import formatdate
 from frappe.model.document import Document
 from frappe.utils.file_manager import save_file
+from frappe.utils import get_site_url
 
 class CustomerInformation(Document):
 	pass
@@ -15,30 +16,30 @@ class CustomerInformation(Document):
 @frappe.whitelist()
 def send_client_information(customer):
     customer_info = frappe.db.get_value('Customer Information', {'customer': customer}, [
-        'customer_name', 'cin', 'legal_type', 'bank_name', 'bank_type', 'address', 'state', 'pin_code', 'mobile',
+        'first_name', 'middle_name', 'last_name', 'cin', 'legal_type', 'bank_name', 'bank_type', 'address', 'state', 'pin_code', 'mobile',
         'email', 'dob', 'gender', 'gst_no', 'added_on', 'modified_on', 'company_name'
-    ])
+    ], as_dict=True)
 
     if customer_info:
         data = {
-            "first_name": customer_info[0],
-            "middle_name": "Kumar",
-            "last_name": "Kishor",
-            "cin": customer_info[1],
-            "legal_type": customer_info[2],
-            "bank_name": customer_info[3],
-            "bank_type": customer_info[4],
-            "address": customer_info[5],
-            "state": customer_info[6],
-            "pincode": customer_info[7],
-            "mobile": customer_info[8],
-            "email": customer_info[9],
-            "dob": formatdate(customer_info[10], "dd-mm-yyyy"),
-            "gender": customer_info[11],
-            "gst_no": customer_info[12],
-            "added_on": formatdate(customer_info[13], "dd-mm-yyyy"),
-            "modified_on": formatdate(customer_info[14], "dd-mm-yyyy"),
-            "company_name": customer_info[15]
+            "first_name": customer_info.first_name,
+            "middle_name": customer_info.middle_name or "",
+            "last_name": customer_info.last_name,
+            "cin": customer_info.cin,
+            "legal_type": customer_info.legal_type,
+            "bank_name": customer_info.bank_name,
+            "bank_type": customer_info.bank_type,
+            "address": customer_info.address,
+            "state": customer_info.state,
+            "pincode": customer_info.pin_code,
+            "mobile": customer_info.mobile,
+            "email": customer_info.email,
+            "dob": formatdate(customer_info.dob, "dd-mm-yyyy") if customer_info.dob else "",
+            "gender": customer_info.gender,
+            "gst_no": customer_info.gst_no,
+            "added_on": formatdate(customer_info.added_on, "dd-mm-yyyy") if customer_info.added_on else "",
+            "modified_on": formatdate(customer_info.modified_on, "dd-mm-yyyy") if customer_info.modified_on else "",
+            "company_name": customer_info.company_name
         }
         api_url = "https://aksum.proeffico.com/addclient"
         headers = {"Content-Type": "application/json"}
@@ -47,10 +48,10 @@ def send_client_information(customer):
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
-            frappe.log_error("Error in POST API: " + str(e))
+            frappe.log_error(f"Error in POST API: {str(e)}")
             return None
     else:
-        frappe.log_error("Customer Information not found")
+        frappe.log_error(f"Customer Information not found for customer: {customer}")
         return None
 
 # Send CIBIL OTP   
@@ -108,10 +109,11 @@ def verify_cibil_otp(job_id, reference_id, otp):
         
 # Sned GST OTP   
 @frappe.whitelist()
-def send_gst_otp(job_id):
-    url = "https://aksum.proeffico.com/sendCiBILOTP"
+def send_gst_otp(job_id,gst_user_name):
+    url = "https://aksum.proeffico.com/sendgstOTP"
     payload = {
-        "job_id": job_id
+        "job_id": job_id,
+        "username": gst_user_name
     }
     
     try:
@@ -119,10 +121,10 @@ def send_gst_otp(job_id):
         response.raise_for_status()
         
         data = response.json()
-        
-        if "referenceId" in data and "responseMessage" in data:
+        return data
+        if "gstin" in data and "responseMessage" in data:
             return {
-                "referenceId": data["referenceId"],
+                "gstin": data["gstin"],
                 "responseMessage": data["responseMessage"],
                 "job_id": data["job_id"]
             }
@@ -135,11 +137,12 @@ def send_gst_otp(job_id):
 # verify GST OTP   
 @frappe.whitelist(allow_guest=True)
 def verify_gst_otp(gstin, otp, job_id):
-    return verify_gst_otp
+    
+    # return verify_gst_otp
     url = "https://aksum.proeffico.com/verifygstOTP"
     payload = {
-        "gstin": [gstin],
-        "otp": [otp],
+        "gstin": gstin,
+        "otp": otp,
         "job_id": job_id
     }
     
@@ -149,9 +152,9 @@ def verify_gst_otp(gstin, otp, job_id):
         
         data = response.json()
         
-        if "referenceId" in data and "responseMessage" in data:
+        if "responseCode" in data and "responseMessage" in data:
             return {
-                "referenceId": data["referenceId"],
+                "responseCode": data["responseCode"],
                 "responseMessage": data["responseMessage"],
                 "job_id": data.get("job_id", job_id)  # Use returned job_id or the input one if not returned
             }
@@ -163,33 +166,44 @@ def verify_gst_otp(gstin, otp, job_id):
 
 # Check eligibility
 @frappe.whitelist(allow_guest=True)
-def eligibility_check(job_id, bank_file, gst_otp_verified, cibil_otp_verified, referenceid_cibil, webhookurl):
+def eligibility_check(job_id, file_url, gst_otp_verified, cibil_otp_verified, referenceid_cibil, webhookurl):
+    
     url = "https://aksum.proeffico.com/eligibiltyCheck"
     
-    # Save the file to the file system
-    file_doc = save_file(bank_file.filename, bank_file.read(), None, is_private=1)
-    
+    # base_url = get_site_url(frappe.local.site)
+    # base_url = "http://localhost:8000"
+    # complete_file_url = base_url + file_url
+    # return complete_file_url    
     # Prepare the payload
     payload = {
         "job_id": job_id,
-        "bank_file": file_doc.file_url,
-        "gst_otp_verified": gst_otp_verified,
-        "cibil_otp_verified": cibil_otp_verified,
+        "gst_otp_verified": "Y",
+        "cibil_otp_verified": "Y",
         "referenceid_cibil": referenceid_cibil,
+        "bank_file": "https://erp.aksum.co.in/files/VipulSingh_Resume.pdf",
         "webhookurl": webhookurl
     }
     
-    files = {'bank_file': (bank_file.filename, open(file_doc.file_url, 'rb'))}
-    
     try:
-        response = requests.post(url, data=payload, files=files)
+        response = requests.post(url, data=payload)
         response.raise_for_status()
+        # return response
+        # Log the response status and content
+        frappe.logger().info("Response status code: {0}".format(response.status_code))
+        frappe.logger().info("Response content: {0}".format(response.text))
+        
+        # Check if response content is empty
+        if not response.content:
+            frappe.throw(_("The response from the server is empty."))
         
         data = response.json()
-        
         return {
             "status": "success",
             "data": data
         }
     except requests.exceptions.RequestException as e:
         frappe.throw(_("Failed to send request: {0}").format(str(e)))
+    except ValueError as e:
+        frappe.throw(_("Failed to decode JSON response: {0}").format(str(e)))
+    except IOError as e:
+        frappe.throw(_("Failed to read file: {0}").format(str(e)))
