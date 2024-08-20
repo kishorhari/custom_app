@@ -133,9 +133,14 @@ def make_quotation(source_name, target_doc=None):
     opp = None
     if rfq:
         opp = frappe.get_value("Request for Quotation", rfq[0], "opportunity")
+        customer_name = frappe.get_value("Opportunity", opp, "party_name")
         if opp:
             doclist.party_name = frappe.get_value("Opportunity", opp, "party_name")
             doclist.terms_and_conditions_for_customer = frappe.db.get("Opportunity", opp).get("terms_and_conditions_for_customer")
-            doclist.contact_person = frappe.get_value("Opportunity", opp, "contact_person")
-
+            customer_doc = frappe.get_doc("Customer", customer_name)
+            doclist.contact_person = customer_doc.customer_primary_contact
+            doclist.contact_display = customer_doc.customer_primary_contact
+            doclist.mobile_no = customer_doc.mobile_no
+            doclist.email_id = customer_doc.email_id
+            return doclist
     return doclist
