@@ -140,7 +140,7 @@ def make_quotation(source_name, target_doc=None):
             customer_doc = frappe.get_doc("Customer", customer_name)
             doclist.contact_person = customer_doc.customer_primary_contact
             doclist.contact_display = customer_doc.customer_primary_contact
-            doclist.mobile_no = customer_doc.mobile_no
-            doclist.email_id = customer_doc.email_id
+            doclist.contact_mobile = customer_doc.mobile_no
+            doclist.contact_email = customer_doc.email_id
             return doclist
     return doclist
