@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Engine</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <img src="https://erp.aksum.co.in/files/Aksum_logo531c52.jpeg" alt="AKSUM Logo">
+            </div>
+        </div>
+    </header>
+    <div class="container">
+        <h1>Decision Engine</h1>
+
+        <!-- BSA Parent -->
+        <button class="collapsible">BSA</button>
+        <div class="content">
+            <form class="parent-form">
+                <div class="form-group">
+                    <label for="category-id-bsa">Category ID</label>
+                    <input type="text" id="category-id-bsa" name="category-id-bsa" value="58" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="weightage-value-bsa">Weightage Value</label>
+                    <input type="number" id="weightage-value-bsa" name="weightage-value-bsa">
+                </div>
+                <div class="form-group">
+                    <label for="parent-bsa">Parent</label>
+                    <input type="text" id="parent-bsa" name="parent-bsa">
+                </div>
+                <div class="form-group">
+                    <label for="is-group-bsa">Is Group</label>
+                    <input type="checkbox" id="is-group-bsa" name="is-group-bsa">
+                </div>
+            </form>
+            <button class="collapsible">Add Child</button>
+            <div class="content">
+                <form class="child-form">
+                    <div class="form-group">
+                        <label for="category-id-bsa-child">Category ID</label>
+                        <input type="text" id="category-id-bsa-child" name="category-id-bsa-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="weightage-value-bsa-child">Weightage Value</label>
+                        <input type="number" id="weightage-value-bsa-child" name="weightage-value-bsa-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="parent-bsa-child">Parent</label>
+                        <input type="text" id="parent-bsa-child" name="parent-bsa-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="is-group-bsa-child">Is Group</label>
+                        <input type="checkbox" id="is-group-bsa-child" name="is-group-bsa-child">
+                    </div>
+                    <table class="credit-condition-table">
+                        <thead>
+                            <tr>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="number" name="min" value="100"></td>
+                                <td><input type="number" name="max" value="600"></td>
+                                <td><input type="number" name="score" value="20"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </form>
+            </div>
+        </div>
+
+        <!-- CIBIL Parent -->
+        <button class="collapsible">CIBIL</button>
+        <div class="content">
+            <form class="parent-form">
+                <div class="form-group">
+                    <label for="category-id-cibil">Category ID</label>
+                    <input type="text" id="category-id-cibil" name="category-id-cibil">
+                </div>
+                <div class="form-group">
+                    <label for="weightage-value-cibil">Weightage Value</label>
+                    <input type="number" id="weightage-value-cibil" name="weightage-value-cibil">
+                </div>
+                <div class="form-group">
+                    <label for="parent-cibil">Parent</label>
+                    <input type="text" id="parent-cibil" name="parent-cibil">
+                </div>
+                <div class="form-group">
+                    <label for="is-group-cibil">Is Group</label>
+                    <input type="checkbox" id="is-group-cibil" name="is-group-cibil">
+                </div>
+            </form>
+            <button class="collapsible">Add Child</button>
+            <div class="content">
+                <form class="child-form">
+                    <div class="form-group">
+                        <label for="category-id-cibil-child">Category ID</label>
+                        <input type="text" id="category-id-cibil-child" name="category-id-cibil-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="weightage-value-cibil-child">Weightage Value</label>
+                        <input type="number" id="weightage-value-cibil-child" name="weightage-value-cibil-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="parent-cibil-child">Parent</label>
+                        <input type="text" id="parent-cibil-child" name="parent-cibil-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="is-group-cibil-child">Is Group</label>
+                        <input type="checkbox" id="is-group-cibil-child" name="is-group-cibil-child">
+                    </div>
+                    <table class="credit-condition-table">
+                        <thead>
+                            <tr>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="number" name="min" value="100"></td>
+                                <td><input type="number" name="max" value="600"></td>
+                                <td><input type="number" name="score" value="20"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </form>
+            </div>
+        </div>
+
+        <!-- GST -->
+        <button class="collapsible">GST</button>
+        <div class="content">
+            <form class="parent-form">
+                <div class="form-group">
+                    <label for="category-id-gst">Category ID</label>
+                    <input type="text" id="category-id-gst" name="category-id-bsa">
+                </div>
+                <div class="form-group">
+                    <label for="weightage-value-gst">Weightage Value</label>
+                    <input type="number" id="weightage-value-gst" name="weightage-value-gst">
+                </div>
+                <div class="form-group">
+                    <label for="parent-gst">Parent</label>
+                    <input type="text" id="parent-gst" name="parent-gst">
+                </div>
+                <div class="form-group">
+                    <label for="is-group-gst">Is Group</label>
+                    <input type="checkbox" id="is-group-gst" name="is-group-gst">
+                </div>
+            </form>
+            <button class="collapsible">Add Child</button>
+            <div class="content">
+                <form class="child-form">
+                    <div class="form-group">
+                        <label for="category-id-gst-child">Category ID</label>
+                        <input type="text" id="category-id-gst-child" name="category-id-gst-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="weightage-value-gst-child">Weightage Value</label>
+                        <input type="number" id="weightage-value-gst-child" name="weightage-value-gst-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="parent-gst-child">Parent</label>
+                        <input type="text" id="parent-gst-child" name="parent-gst-child">
+                    </div>
+                    <div class="form-group">
+                        <label for="is-group-gst-child">Is Group</label>
+                        <input type="checkbox" id="is-group-gst-child" name="is-group-gst-child">
+                    </div>
+                    <table class="credit-condition-table">
+                        <thead>
+                            <tr>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="number" name="min" value="100"></td>
+                                <td><input type="number" name="max" value="600"></td>
+                                <td><input type="number" name="score" value="20"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </form>
+            </div>
+        </div>
+
+    </div>
+    <script src="scripts.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@
   "mobile",
   "email",
   "state",
+  "state_code",
   "pin_code",
   "legal_type",
   "bank_type",
@@ -21,6 +22,7 @@
   "column_break_94n8k",
   "dob",
   "gender",
+  "pan",
   "cin",
   "gst_no",
   "company_name",
@@ -198,13 +200,13 @@
    "fieldname": "gst_otp_verified",
    "fieldtype": "Select",
    "label": "GST OTP Verified",
-   "options": "\nYes\nNo"
+   "options": "\nY\nN"
   },
   {
    "fieldname": "cibil_otp_verified",
    "fieldtype": "Select",
    "label": "CIBIL OTP Verified",
-   "options": "\nYes\nNo"
+   "options": "\nY\nN"
   },
   {
    "fieldname": "column_break_1cnrr",
@@ -285,11 +287,22 @@
    "fieldname": "last_name",
    "fieldtype": "Data",
    "label": "Last Name"
+  },
+  {
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "label": "PAN"
+  },
+  {
+   "fieldname": "state_code",
+   "fieldtype": "Link",
+   "label": "State Code",
+   "options": "State Code"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-07-29 14:22:54.020819",
+ "modified": "2024-08-22 15:50:51.445023",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Customer Information",

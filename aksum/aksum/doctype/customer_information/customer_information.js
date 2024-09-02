@@ -16,12 +16,13 @@ frappe.ui.form.on('Customer Information', {
                         console.log("i am here",response_data.message['job_id'])
                         let job_id = response_data.message['job_id']
                         frm.set_value("job_id",job_id)
+                        frm.save();
                     }
                 }
              });
         })
         // Custom button for check eligibility
-        if (frm.doc.cibil_otp_verified == 'Yes' && frm.doc.gst_otp_verified == 'Yes') {
+        if (frm.doc.cibil_otp_verified == 'Y' && frm.doc.gst_otp_verified == 'Y') {
             if (!frm.custom_buttons['Check Eligibility']) {
                 frm.add_custom_button(__('Check Eligibility'), function() {
                     // call check eligibility api
@@ -30,7 +31,7 @@ frappe.ui.form.on('Customer Information', {
                         method: 'aksum.aksum.doctype.customer_information.customer_information.eligibility_check',
                         args: {
                             job_id: frm.doc.job_id,
-                            file_url: frm.doc.bank_statement,
+                            file_url: "http://localhost:8000/private/files/Iris-YesBank-06%20Wed,2024%2013-36-44%20pm.pdf",
                             gst_otp_verified: frm.doc.gst_otp_verified,
                             cibil_otp_verified: frm.doc.cibil_otp_verified,
                             referenceid_cibil: frm.doc.reference_id,
@@ -66,14 +67,15 @@ frappe.ui.form.on('Customer Information', {
             callback: function(response_data) {
                 console.log("CIBIL API response:", response_data);
                 
-                if (response_data.message) {
+                if (response_data.message['referenceId']) {
                     console.log("CIBIL API response message:", response_data.message);
                     frappe.msgprint({
                         title: __('CIBIL Verification'),
                         message: __('OTP sent successfully'),
                         indicator: 'green'
                     });
-
+                    frm.set_value("reference_id",response_data.message['referenceId'])
+                    frm.save();
                 } else {
                     console.log("CIBIL API response has no message");
                     frappe.msgprint({
