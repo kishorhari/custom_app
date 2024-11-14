@@ -107,13 +107,13 @@ frappe.ui.form.on('Customer Information', {
             callback: function(response_data) {
 				console.log("line no 32 cibil api", response_data)
                 // Handle the response
-                if (response_data.message) {
+                if (response_data.message['referenceId']) {
                     frappe.msgprint({
                         title: __('CIBIL OTP Verification'),
                         message: __('CIBIL OTP verify successfully'),
                         indicator: 'green'
                     });
-                frm.set_value("cibil_otp_verified","Yes")
+                frm.set_value("cibil_otp_verified","Y")
                 } else {
                     console.log("CIBIL API response has no message");
                     frappe.msgprint({
@@ -122,6 +122,86 @@ frappe.ui.form.on('Customer Information', {
                         indicator: 'red'
                     });
                 }
+            }
+        });
+	},	
+    // GSTMulti OTP Generation
+	gst_multi_otp:function(frm){
+		console.log("here i am",cur_frm.doc.gst_user_name)
+		frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.send_gst_otp_multi',
+			args:{
+				"job_id": cur_frm.doc.job_id,
+                "gst_user_name": cur_frm.doc.gst_user_name
+			},
+            callback: function(response_data) {
+                console.log("GST API response:", response_data);
+                
+                if (response_data.message) {
+                    console.log("GST API response message:", response_data.message);
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('OTP sent successfully'),
+                        indicator: 'green'
+                    });
+
+                } else {
+                    console.log("GST API response has no message");
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('Failed to send OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            },
+            error: function(error) {
+                console.log("GST API call error:", error);
+                frappe.msgprint({
+                    title: __('GSTMulti OTP Generate'),
+                    message: __('Failed to send OTP. Please check the logs for more details.'),
+                    indicator: 'red'
+                });
+            }
+        });
+	},
+
+    // GSTMulti OTP Verification
+	verify_otp:function(frm){
+		console.log("here i am",cur_frm.doc.gst_user_name)
+		frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.verify_gst_otp_multi',
+			args:{
+				"gstin":cur_frm.doc.gst_no,
+                "job_id": cur_frm.doc.job_id,
+                "otp":cur_frm.doc.enter_otp
+			},
+            callback: function(response_data) {
+                console.log("GST API response:", response_data);
+                
+                if (response_data.message) {
+                    console.log("GST API response message:", response_data.message);
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('OTP sent successfully'),
+                        indicator: 'green'
+                    });
+
+                } else {
+                    console.log("GST API response has no message");
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('Failed to send OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            },
+            error: function(error) {
+                console.log("GST API call error:", error);
+                frappe.msgprint({
+                    title: __('GSTMulti OTP Generate'),
+                    message: __('Failed to send OTP. Please check the logs for more details.'),
+                    indicator: 'red'
+                });
             }
         });
 	},
