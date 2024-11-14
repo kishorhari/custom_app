@@ -16,12 +16,13 @@ frappe.ui.form.on('Customer Information', {
                         console.log("i am here",response_data.message['job_id'])
                         let job_id = response_data.message['job_id']
                         frm.set_value("job_id",job_id)
+                        frm.save();
                     }
                 }
              });
         })
         // Custom button for check eligibility
-        if (frm.doc.cibil_otp_verified == 'Yes' && frm.doc.gst_otp_verified == 'Yes') {
+        if (frm.doc.cibil_otp_verified == 'Y' && frm.doc.gst_otp_verified == 'Y') {
             if (!frm.custom_buttons['Check Eligibility']) {
                 frm.add_custom_button(__('Check Eligibility'), function() {
                     // call check eligibility api
@@ -30,7 +31,7 @@ frappe.ui.form.on('Customer Information', {
                         method: 'aksum.aksum.doctype.customer_information.customer_information.eligibility_check',
                         args: {
                             job_id: frm.doc.job_id,
-                            file_url: frm.doc.bank_statement,
+                            file_url: "http://localhost:8000/private/files/Iris-YesBank-06%20Wed,2024%2013-36-44%20pm.pdf",
                             gst_otp_verified: frm.doc.gst_otp_verified,
                             cibil_otp_verified: frm.doc.cibil_otp_verified,
                             referenceid_cibil: frm.doc.reference_id,
@@ -66,14 +67,15 @@ frappe.ui.form.on('Customer Information', {
             callback: function(response_data) {
                 console.log("CIBIL API response:", response_data);
                 
-                if (response_data.message) {
+                if (response_data.message['referenceId']) {
                     console.log("CIBIL API response message:", response_data.message);
                     frappe.msgprint({
                         title: __('CIBIL Verification'),
                         message: __('OTP sent successfully'),
                         indicator: 'green'
                     });
-
+                    frm.set_value("reference_id",response_data.message['referenceId'])
+                    frm.save();
                 } else {
                     console.log("CIBIL API response has no message");
                     frappe.msgprint({
@@ -105,13 +107,13 @@ frappe.ui.form.on('Customer Information', {
             callback: function(response_data) {
 				console.log("line no 32 cibil api", response_data)
                 // Handle the response
-                if (response_data.message) {
+                if (response_data.message['referenceId']) {
                     frappe.msgprint({
                         title: __('CIBIL OTP Verification'),
                         message: __('CIBIL OTP verify successfully'),
                         indicator: 'green'
                     });
-                frm.set_value("cibil_otp_verified","Yes")
+                frm.set_value("cibil_otp_verified","Y")
                 } else {
                     console.log("CIBIL API response has no message");
                     frappe.msgprint({
@@ -120,6 +122,86 @@ frappe.ui.form.on('Customer Information', {
                         indicator: 'red'
                     });
                 }
+            }
+        });
+	},	
+    // GSTMulti OTP Generation
+	gst_multi_otp:function(frm){
+		console.log("here i am",cur_frm.doc.gst_user_name)
+		frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.send_gst_otp_multi',
+			args:{
+				"job_id": cur_frm.doc.job_id,
+                "gst_user_name": cur_frm.doc.gst_user_name
+			},
+            callback: function(response_data) {
+                console.log("GST API response:", response_data);
+                
+                if (response_data.message) {
+                    console.log("GST API response message:", response_data.message);
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('OTP sent successfully'),
+                        indicator: 'green'
+                    });
+
+                } else {
+                    console.log("GST API response has no message");
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('Failed to send OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            },
+            error: function(error) {
+                console.log("GST API call error:", error);
+                frappe.msgprint({
+                    title: __('GSTMulti OTP Generate'),
+                    message: __('Failed to send OTP. Please check the logs for more details.'),
+                    indicator: 'red'
+                });
+            }
+        });
+	},
+
+    // GSTMulti OTP Verification
+	verify_otp:function(frm){
+		console.log("here i am",cur_frm.doc.gst_user_name)
+		frappe.call({
+            method: 'aksum.aksum.doctype.customer_information.customer_information.verify_gst_otp_multi',
+			args:{
+				"gstin":cur_frm.doc.gst_no,
+                "job_id": cur_frm.doc.job_id,
+                "otp":cur_frm.doc.enter_otp
+			},
+            callback: function(response_data) {
+                console.log("GST API response:", response_data);
+                
+                if (response_data.message) {
+                    console.log("GST API response message:", response_data.message);
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('OTP sent successfully'),
+                        indicator: 'green'
+                    });
+
+                } else {
+                    console.log("GST API response has no message");
+                    frappe.msgprint({
+                        title: __('GSTMulti OTP Generate'),
+                        message: __('Failed to send OTP. Please try again.'),
+                        indicator: 'red'
+                    });
+                }
+            },
+            error: function(error) {
+                console.log("GST API call error:", error);
+                frappe.msgprint({
+                    title: __('GSTMulti OTP Generate'),
+                    message: __('Failed to send OTP. Please check the logs for more details.'),
+                    indicator: 'red'
+                });
             }
         });
 	},

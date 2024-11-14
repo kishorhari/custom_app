@@ -13,6 +13,7 @@
   "mobile",
   "email",
   "state",
+  "state_code",
   "pin_code",
   "legal_type",
   "bank_type",
@@ -21,6 +22,7 @@
   "column_break_94n8k",
   "dob",
   "gender",
+  "pan",
   "cin",
   "gst_no",
   "company_name",
@@ -28,6 +30,14 @@
   "address",
   "job_id",
   "gst_user_name",
+  "section_break_mmrp",
+  "it_username",
+  "it_password",
+  "column_break_bmxt",
+  "gst_multi_otp",
+  "enter_otp",
+  "verify_otp",
+  "gst_otpm_verified",
   "section_break_incmz",
   "cibil_otp",
   "column_break_jpvi2",
@@ -198,13 +208,13 @@
    "fieldname": "gst_otp_verified",
    "fieldtype": "Select",
    "label": "GST OTP Verified",
-   "options": "\nYes\nNo"
+   "options": "\nY\nN"
   },
   {
    "fieldname": "cibil_otp_verified",
    "fieldtype": "Select",
    "label": "CIBIL OTP Verified",
-   "options": "\nYes\nNo"
+   "options": "\nY\nN"
   },
   {
    "fieldname": "column_break_1cnrr",
@@ -285,11 +295,61 @@
    "fieldname": "last_name",
    "fieldtype": "Data",
    "label": "Last Name"
+  },
+  {
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "label": "PAN"
+  },
+  {
+   "fieldname": "state_code",
+   "fieldtype": "Link",
+   "label": "State Code",
+   "options": "State Code"
+  },
+  {
+   "fieldname": "section_break_mmrp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "it_username",
+   "fieldtype": "Data",
+   "label": "IT Username"
+  },
+  {
+   "fieldname": "it_password",
+   "fieldtype": "Data",
+   "label": "IT Password"
+  },
+  {
+   "fieldname": "column_break_bmxt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gst_multi_otp",
+   "fieldtype": "Button",
+   "label": "GST Multi OTP"
+  },
+  {
+   "fieldname": "enter_otp",
+   "fieldtype": "Data",
+   "label": "Enter OTP"
+  },
+  {
+   "fieldname": "verify_otp",
+   "fieldtype": "Button",
+   "label": "Verify OTP"
+  },
+  {
+   "fieldname": "gst_otpm_verified",
+   "fieldtype": "Select",
+   "label": "Gst OTP Verified",
+   "options": "\nY\nN"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-07-29 14:22:54.020819",
+ "modified": "2024-10-28 12:15:51.106463",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Customer Information",
@@ -309,5 +369,6 @@
   }
  ],
  "sort_field": "modified",
- "sort_order": "DESC"
+ "sort_order": "DESC",
+ "states": []
 }
