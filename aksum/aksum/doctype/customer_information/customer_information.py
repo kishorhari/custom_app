@@ -155,7 +155,7 @@ def verify_cibil_otp(job_id, reference_id, otp):
         response.raise_for_status()
         
         data = response.json()
-        return data
+        # return data
         if "data" in data and "referenceId" in data["data"]:
             # return data["data"]["referenceId"]
             return {

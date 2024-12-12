@@ -114,6 +114,7 @@ frappe.ui.form.on('Customer Information', {
                         indicator: 'green'
                     });
                 frm.set_value("cibil_otp_verified","Y")
+                frm.save()
                 } else {
                     console.log("CIBIL API response has no message");
                     frappe.msgprint({
@@ -185,7 +186,7 @@ frappe.ui.form.on('Customer Information', {
                         message: __('OTP sent successfully'),
                         indicator: 'green'
                     });
-
+                frm.set_value("gst_otpm_verified","Y")     
                 } else {
                     console.log("GST API response has no message");
                     frappe.msgprint({
@@ -258,14 +259,14 @@ frappe.ui.form.on('Customer Information', {
 
                 // Handle the response
                 if (response_data.message['responseCode'] == "SAC041") {
-                    frm.set_value("gst_otp_verified","Yes")
+                    frm.set_value("gst_otp_verified","Y")
                     frm.save()
                     frappe.msgprint({
                         title: __('GST OTP Verification'),
                         message: __('GST OTP verify successfully'),
                         indicator: 'green'
                     });
-                frm.set_value("gst_otp_verified","Yes")
+                // frm.set_value("gst_otp_verified","Yes")
                 } else {
                     console.log("GST API response has no message");
                     frappe.msgprint({
