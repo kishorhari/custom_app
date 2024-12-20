@@ -243,3 +243,9 @@ override_whitelisted_methods = {
 auth_hooks = [
 	"aksum.auth.validate"
 ]
+
+cors = {
+    "allow_origins": "*",
+    "allow_methods": ["GET", "POST"],
+    "allow_headers": ["Content-Type", "Authorization"],
+}

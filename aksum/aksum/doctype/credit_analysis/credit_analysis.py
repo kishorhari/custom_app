@@ -75,6 +75,11 @@ def get_categories_details(name):
             "weightage_value": doc.weightage_value,
             "parent": doc.parent_credit_analysis
         }
+        # Add CORS headers manually
+        frappe.local.response["Content-Type"] = "application/json"
+        frappe.local.response["Access-Control-Allow-Origin"] = "*"
+        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
+        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         
         if categories_details:
             return {"status": "success", "message": categories_details}
@@ -103,6 +108,10 @@ def get_subcategories_details(name):
                 "score": cond.score
             })
         sub_categories["credit_conditions"] = credit_conditions
+        frappe.local.response["Content-Type"] = "application/json"
+        frappe.local.response["Access-Control-Allow-Origin"] = "*"
+        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
+        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         if sub_categories:
             return {"status": "success", "message": sub_categories}
         else:
@@ -126,7 +135,10 @@ def update_categories_details(name, category_id=None, weightage_value=None, pare
             doc.weightage_value = weightage_value
         if parent:
             doc.parent_credit_analysis = parent
-
+        frappe.local.response["Content-Type"] = "application/json"
+        frappe.local.response["Access-Control-Allow-Origin"] = "*"
+        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
+        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         doc.save(ignore_permissions=True)
         frappe.db.commit()
         
@@ -162,7 +174,10 @@ def update_subcategories_details(name, weightage_value=None, parent=None, condit
                     "max": cond.get("max"),
                     "score": cond.get("score")
                 })
-
+        frappe.local.response["Content-Type"] = "application/json"
+        frappe.local.response["Access-Control-Allow-Origin"] = "*"
+        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
+        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         # Save the updated document
         doc.save(ignore_permissions=True)
         frappe.db.commit()
