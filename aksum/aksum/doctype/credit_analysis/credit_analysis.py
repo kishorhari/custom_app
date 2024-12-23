@@ -44,20 +44,16 @@ def get_credit_analysis_tree():
     root_nodes = frappe.get_all("Credit Analysis", filters={"old_parent": ""}, fields=["name"])
     
     if root_nodes:
-        # Fetch the entire tree starting from each root node
         tree = [fetch_node(root.name, is_root=True) for root in root_nodes]
         payload = {"tree": tree}
 
-        # Uncomment the return payload line to debug the payload structure
         return payload
 
-        # Send POST request to specified URL without authentication
         url = f"https://aksum.proeffico.com/insertWeightage"
 
         try:
             response = requests.post(url, data=payload)
-            # return response
-            response.raise_for_status()  # Check if the request was successful
+            response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
             return {"message": str(e)}
@@ -75,18 +71,11 @@ def get_categories_details(name):
             "weightage_value": doc.weightage_value,
             "parent": doc.parent_credit_analysis
         }
-        # Add CORS headers manually
-        frappe.local.response["Content-Type"] = "application/json"
-        frappe.local.response["Access-Control-Allow-Origin"] = "*"
-        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
-        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-        
         if categories_details:
             return {"status": "success", "message": categories_details}
         else:
             frappe.local.response.http_status_code = 404
             return {"status": "error", "message": "No such resource found"}
-
     except:
         frappe.local.response.http_status_code = 500
         return {"status": "error", "message": "An error occurred"}
@@ -108,10 +97,6 @@ def get_subcategories_details(name):
                 "score": cond.score
             })
         sub_categories["credit_conditions"] = credit_conditions
-        frappe.local.response["Content-Type"] = "application/json"
-        frappe.local.response["Access-Control-Allow-Origin"] = "*"
-        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
-        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         if sub_categories:
             return {"status": "success", "message": sub_categories}
         else:
@@ -135,10 +120,6 @@ def update_categories_details(name, category_id=None, weightage_value=None, pare
             doc.weightage_value = weightage_value
         if parent:
             doc.parent_credit_analysis = parent
-        frappe.local.response["Content-Type"] = "application/json"
-        frappe.local.response["Access-Control-Allow-Origin"] = "*"
-        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
-        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         doc.save(ignore_permissions=True)
         frappe.db.commit()
         
@@ -162,10 +143,8 @@ def update_subcategories_details(name, weightage_value=None, parent=None, condit
             doc.parent_credit_analysis = parent
         
         if conditions:
-            # Clear existing child table entries
             doc.credit_condition = []
             
-            # conditions is expected to be a JSON string; parse it
             conditions_data = json.loads(conditions) if isinstance(conditions, str) else conditions
             
             for cond in conditions_data:
@@ -174,11 +153,6 @@ def update_subcategories_details(name, weightage_value=None, parent=None, condit
                     "max": cond.get("max"),
                     "score": cond.get("score")
                 })
-        frappe.local.response["Content-Type"] = "application/json"
-        frappe.local.response["Access-Control-Allow-Origin"] = "*"
-        frappe.local.response["Access-Control-Allow-Methods"] = "GET, POST"
-        frappe.local.response["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-        # Save the updated document
         doc.save(ignore_permissions=True)
         frappe.db.commit()
 
