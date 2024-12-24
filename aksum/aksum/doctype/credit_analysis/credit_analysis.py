@@ -1,11 +1,13 @@
 import frappe
 import requests
+import json
 from frappe.utils.nestedset import NestedSet
+from frappe import _
 
 class CreditAnalysis(NestedSet):
     pass
 
-@frappe.whitelist()
+@frappe.whitelist(allow_guest = True)
 def get_credit_analysis_tree():
     def fetch_node(name, is_root=False):
         doc = frappe.get_doc("Credit Analysis", name)
@@ -42,23 +44,123 @@ def get_credit_analysis_tree():
     root_nodes = frappe.get_all("Credit Analysis", filters={"old_parent": ""}, fields=["name"])
     
     if root_nodes:
-        # Fetch the entire tree starting from each root node
         tree = [fetch_node(root.name, is_root=True) for root in root_nodes]
         payload = {"tree": tree}
 
-        # Uncomment the return payload line to debug the payload structure
         return payload
 
-        # Send POST request to specified URL without authentication
         url = f"https://aksum.proeffico.com/insertWeightage"
 
         try:
             response = requests.post(url, data=payload)
-            # return response
-            response.raise_for_status()  # Check if the request was successful
+            response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
             return {"message": str(e)}
 
     else:
         return {"message": "No root nodes found"}
+
+# To show the category details
+@frappe.whitelist(allow_guest=True)
+def get_categories_details(name):
+    try:
+        doc = frappe.get_doc("Credit Analysis", name)
+        categories_details = {
+            "category_id": doc.category_id,
+            "weightage_value": doc.weightage_value,
+            "parent": doc.parent_credit_analysis
+        }
+        if categories_details:
+            return {"status": "success", "message": categories_details}
+        else:
+            frappe.local.response.http_status_code = 404
+            return {"status": "error", "message": "No such resource found"}
+    except:
+        frappe.local.response.http_status_code = 500
+        return {"status": "error", "message": "An error occurred"}
+    
+# To show the sub-category details
+@frappe.whitelist(allow_guest=True)
+def get_subcategories_details(name):
+    try:
+        doc = frappe.get_doc("Credit Analysis", name)
+        sub_categories = {
+            "weightage_value": doc.weightage_value,
+            "parent": doc.parent_credit_analysis
+        }
+        credit_conditions = []
+        for cond in doc.credit_condition:
+            credit_conditions.append({
+                "min": cond.min,
+                "max": cond.max,
+                "score": cond.score
+            })
+        sub_categories["credit_conditions"] = credit_conditions
+        if sub_categories:
+            return {"status": "success", "message": sub_categories}
+        else:
+            frappe.local.response.http_status_code = 404
+            return {"status": "error", "message": "No such resource found"}
+
+    except:
+        frappe.local.response.http_status_code = 500
+        return {"status": "error", "message": "An error occurred"}
+
+
+# To update the weighate for credit category
+@frappe.whitelist(allow_guest=False)
+def update_categories_details(name, category_id=None, weightage_value=None, parent=None):
+    try:
+        doc = frappe.get_doc("Credit Analysis", name)
+
+        if category_id:
+            doc.category_id = category_id
+        if weightage_value:
+            doc.weightage_value = weightage_value
+        if parent:
+            doc.parent_credit_analysis = parent
+        doc.save(ignore_permissions=True)
+        frappe.db.commit()
+        
+        return {
+            "message": _("Credit Analysis record updated successfully"),
+            "name": doc.name
+        }
+    except:
+        frappe.local.response.http_status_code = 500
+        return {"status": "error", "message": "An error occurred"}
+    
+# To update conditions for subcategories
+@frappe.whitelist(allow_guest=True)
+def update_subcategories_details(name, weightage_value=None, parent=None, conditions = None):
+    try:
+        doc = frappe.get_doc("Credit Analysis", name)
+
+        if weightage_value:
+            doc.weightage_value = weightage_value
+        if parent:
+            doc.parent_credit_analysis = parent
+        
+        if conditions:
+            doc.credit_condition = []
+            
+            conditions_data = json.loads(conditions) if isinstance(conditions, str) else conditions
+            
+            for cond in conditions_data:
+                doc.append("credit_condition", {
+                    "min": cond.get("min"),
+                    "max": cond.get("max"),
+                    "score": cond.get("score")
+                })
+        doc.save(ignore_permissions=True)
+        frappe.db.commit()
+
+        return {
+            "status": "success",
+            "message": _("Credit Analysis record updated successfully"),
+            "name": doc.name
+        }
+    except:
+        frappe.local.response.http_status_code = 500
+        return {"status": "error", "message": "An error occurred"}

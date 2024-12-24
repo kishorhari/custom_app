@@ -13,11 +13,12 @@ from frappe.utils import get_site_url
 class CustomerInformation(Document):
 	pass
 
+# Submit client information
 @frappe.whitelist()
 def send_client_information(customer):
     customer_info = frappe.db.get_value('Customer Information', {'customer': customer}, [
-        'first_name', 'middle_name', 'last_name', 'cin', 'legal_type', 'bank_name', 'bank_type', 'address', 'state', 'pin_code', 'mobile',
-        'email', 'dob', 'gender', 'gst_no', 'added_on', 'modified_on', 'company_name'
+        'first_name', 'middle_name', 'last_name', 'pan', 'cin', 'legal_type', 'bank_name', 'bank_type', 'address', 'state', 'state_code','pin_code', 'mobile',
+        'email', 'dob', 'gender', 'gst_no', 'added_on', 'modified_on', 'company_name','it_username','it_password'
     ], as_dict=True)
 
     if customer_info:
@@ -25,12 +26,14 @@ def send_client_information(customer):
             "first_name": customer_info.first_name,
             "middle_name": customer_info.middle_name or "",
             "last_name": customer_info.last_name,
+            "pan":customer_info.pan,
             "cin": customer_info.cin,
             "legal_type": customer_info.legal_type,
             "bank_name": customer_info.bank_name,
             "bank_type": customer_info.bank_type,
             "address": customer_info.address,
             "state": customer_info.state,
+            "stateCode": customer_info.state_code,
             "pincode": customer_info.pin_code,
             "mobile": customer_info.mobile,
             "email": customer_info.email,
@@ -39,7 +42,9 @@ def send_client_information(customer):
             "gst_no": customer_info.gst_no,
             "added_on": formatdate(customer_info.added_on, "dd-mm-yyyy") if customer_info.added_on else "",
             "modified_on": formatdate(customer_info.modified_on, "dd-mm-yyyy") if customer_info.modified_on else "",
-            "company_name": customer_info.company_name
+            "company_name": customer_info.company_name,
+            "usernameITR": customer_info.it_username,
+            "passwordITR": customer_info.it_password
         }
         api_url = "https://aksum.proeffico.com/addclient"
         headers = {"Content-Type": "application/json"}
@@ -54,6 +59,60 @@ def send_client_information(customer):
         frappe.log_error(f"Customer Information not found for customer: {customer}")
         return None
 
+# Send GSTOTPMULTI
+@frappe.whitelist()
+def send_gst_otp_multi(job_id,gst_user_name):
+    url = "https://aksum.proeffico.com/sendgstOTPMulti"
+    payload = {
+        "job_id": job_id,
+        "username": gst_user_name
+    }
+    
+    try:
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        
+        data = response.json()
+        # return data["responseMessage"]
+        if "responseMessage" in data:
+            return {
+                "responseMessage": data["responseMessage"]
+            }
+        else:
+            frappe.throw(_("Unexpected response structure from the API."))
+    
+    except requests.exceptions.RequestException as e:
+        frappe.throw(_("Failed to send OTP: {0}").format(str(e)))
+
+# Verify GSTOTPMULTI
+@frappe.whitelist(allow_guest=True)
+def verify_gst_otp_multi(gstin, otp, job_id):
+    
+    # return verify_gst_otp
+    url = "https://aksum.proeffico.com/verifygstOTPMulti"
+    payload = {
+        "gstin": gstin,
+        "otp": otp,
+        "job_id": job_id
+    }
+    
+    try:
+        response = requests.post(url, json=payload)
+        response.raise_for_status()
+        data = response.json()
+        
+        if "responseCode" in data and "responseMessage" in data:
+            return {
+                "responseCode": data["responseCode"],
+                "responseMessage": data["responseMessage"],
+                "job_id": data.get("job_id", job_id)  # Use returned job_id or the input one if not returned
+            }
+        else:
+            frappe.throw(_("Unexpected response structure from the API."))
+    
+    except requests.exceptions.RequestException as e:
+        frappe.throw(_("Failed to verify OTP: {0}").format(str(e)))
+
 # Send CIBIL OTP   
 @frappe.whitelist()
 def send_cibil_otp(job_id):
@@ -67,12 +126,13 @@ def send_cibil_otp(job_id):
         response.raise_for_status()
 
         data = response.json()
-        return data
-        if "referenceId" in data and "responseMessage" in data:
+        # return data["data"]["referenceId"]
+        frappe.log_error(title="API Response Debug", message=f"Response Data: {data}")
+        if "data" in data and "referenceId" in data["data"]:
             return {
-                "referenceId": data["referenceId"],
-                "responseMessage": data["responseMessage"],
-                "job_id": data["job_id"]
+                "referenceId": data["data"]["referenceId"],
+                "responseMessage": data.get("responseMessage"),
+                "job_id": job_id
             }
         else:
             frappe.throw(_("Unexpected response structure from the API."))
@@ -86,7 +146,7 @@ def verify_cibil_otp(job_id, reference_id, otp):
     url = "https://aksum.proeffico.com/verifyCibilOTP"
     payload = {
         "job_id": job_id,
-        "referenceId": reference_id,
+        "reference_id": reference_id,
         "otp": otp
     }
     
@@ -95,11 +155,12 @@ def verify_cibil_otp(job_id, reference_id, otp):
         response.raise_for_status()
         
         data = response.json()
-        
-        if "responseMessage" in data:
+        # return data
+        if "data" in data and "referenceId" in data["data"]:
+            # return data["data"]["referenceId"]
             return {
-                "responseMessage": data["responseMessage"],
-                "job_id": data["job_id"]
+                "referenceId": data["data"]["referenceId"]
+                # "responseCode": data["data"]["responseCode"]
             }
         else:
             frappe.throw(_("Unexpected response structure from the API."))
@@ -121,12 +182,10 @@ def send_gst_otp(job_id,gst_user_name):
         response.raise_for_status()
         
         data = response.json()
-        return data
-        if "gstin" in data and "responseMessage" in data:
+        # return data["responseMessage"]
+        if "responseMessage" in data:
             return {
-                "gstin": data["gstin"],
-                "responseMessage": data["responseMessage"],
-                "job_id": data["job_id"]
+                "responseMessage": data["responseMessage"]
             }
         else:
             frappe.throw(_("Unexpected response structure from the API."))
@@ -149,7 +208,6 @@ def verify_gst_otp(gstin, otp, job_id):
     try:
         response = requests.post(url, json=payload)
         response.raise_for_status()
-        
         data = response.json()
         
         if "responseCode" in data and "responseMessage" in data:
@@ -177,17 +235,17 @@ def eligibility_check(job_id, file_url, gst_otp_verified, cibil_otp_verified, re
     # Prepare the payload
     payload = {
         "job_id": job_id,
-        "gst_otp_verified": "Y",
-        "cibil_otp_verified": "Y",
+        "gst_otp_verified": gst_otp_verified,
+        "cibil_otp_verified": cibil_otp_verified,
         "referenceid_cibil": referenceid_cibil,
-        "bank_file": "https://erp.aksum.co.in/files/VipulSingh_Resume.pdf",
+        "file_url": file_url,
         "webhookurl": webhookurl
     }
     
     try:
         response = requests.post(url, data=payload)
         response.raise_for_status()
-        # return response
+        return response
         # Log the response status and content
         frappe.logger().info("Response status code: {0}".format(response.status_code))
         frappe.logger().info("Response content: {0}".format(response.text))
