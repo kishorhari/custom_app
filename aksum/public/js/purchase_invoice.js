@@ -5,23 +5,20 @@ frappe.ui.form.on("Purchase Invoice", {
         }, __('Create'));
 
         frm.add_custom_button(__('Job Work Challan'), function() {
-            if (frm.doc.items.length > 0) {
-                
-                const items = frm.doc.items.map(item => ({
-                    item_code: item.item_code,
-                    qty: item.qty,
-                    rate: item.rate,
-                    amount: item.amount,
-                }));
-                console.log("item", items)
-                frappe.new_doc('Job Work', {
+            frappe.call({
+                method: "aksum.overrides.purchase_invoice.create_job_work",
+                args: {
                     party_type: frm.doc.doctype,
-                    party: frm.doc.name,
-                    items: items
-                });
-            } else {
-                frappe.msgprint(__('No items found in this Purchase Invoice.'));
-            }
+                    party: frm.doc.name
+                },
+                callback: function (response) {
+                    if (response.message) {
+                        frappe.set_route('Form', 'Job Work', response.message);
+                    } else {
+                        frappe.msgprint(__('Failed to create Job Work.'));
+                    }
+                }
+            });
         }, __('Create'));
 
         if(!frm.is_new()){
