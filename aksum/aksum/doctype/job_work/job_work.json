@@ -1,24 +1,143 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "naming_series:",
  "creation": "2024-12-24 14:22:00.173129",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "section_break_sudr"
+  "naming_series",
+  "party_type",
+  "party",
+  "gstin_no",
+  "column_break_zouz",
+  "date",
+  "vehicle_no",
+  "remarks",
+  "section_break_wyak",
+  "items",
+  "section_break_dtvp",
+  "qty",
+  "column_break_tcsw",
+  "grand_total",
+  "section_break_gexr",
+  "invoice_to",
+  "address",
+  "column_break_dksf",
+  "ship_to",
+  "ship_address"
  ],
  "fields": [
   {
-   "fieldname": "section_break_sudr",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "ATPL/MH/2425/.###."
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "label": "Party",
+   "options": "party_type"
+  },
+  {
+   "fieldname": "column_break_zouz",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "vehicle_no",
+   "fieldtype": "Data",
+   "label": "Vehicle No"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Job Work Item"
+  },
+  {
+   "fieldname": "section_break_gexr",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "section_break_wyak",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "invoice_to",
+   "fieldtype": "Link",
+   "label": "Invoice To",
+   "options": "Address"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Read Only",
+   "label": "Invoice Address",
+   "length": 500
+  },
+  {
+   "fieldname": "column_break_dksf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ship_to",
+   "fieldtype": "Link",
+   "label": "Ship To",
+   "options": "Address"
+  },
+  {
+   "fieldname": "ship_address",
+   "fieldtype": "Read Only",
+   "label": "Ship Address",
+   "length": 500
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "label": "Grand Total"
+  },
+  {
+   "fieldname": "gstin_no",
+   "fieldtype": "Data",
+   "label": "GSTIN No"
+  },
+  {
+   "fieldname": "section_break_dtvp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Currency",
+   "label": "Qty"
+  },
+  {
+   "fieldname": "column_break_tcsw",
+   "fieldtype": "Column Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-12-24 14:22:00.173129",
+ "modified": "2025-01-06 15:29:10.713554",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Job Work",
+ "naming_rule": "By \"Naming Series\" field",
  "owner": "Administrator",
  "permissions": [
   {
