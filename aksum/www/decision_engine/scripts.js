@@ -1,8 +1,8 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // Get all collapsible elements
     var coll = document.getElementsByClassName("collapsible");
     for (var i = 0; i < coll.length; i++) {
-        coll[i].addEventListener("click", function() {
+        coll[i].addEventListener("click", function () {
             // Toggle the active class
             this.classList.toggle("active");
             // Toggle the display of the content
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Attach click event for the load button
     var loadButtons = document.getElementsByClassName("load-children");
     for (var i = 0; i < loadButtons.length; i++) {
-        loadButtons[i].addEventListener("click", function() {
+        loadButtons[i].addEventListener("click", function () {
             var content = this.nextElementSibling;
             loadChildren(content);
         });
@@ -40,30 +40,41 @@ function loadChildren(content) {
     }
 
     console.log("Category ID:", category);
-
-    // Replace 'YOUR_API_ENDPOINT' with your actual API endpoint
-    var apiEndpoint = `https://aksum.proeffico.com/getAllParmeters?type=${category}`;
     
+    // Set the default name to "CIBIL"
+    var name = "CIBIL";
+
+    // Construct the API endpoint with the default "CIBIL" value
+    var apiEndpoint = `http://localhost:8000/api/method/aksum.aksum.doctype.credit_analysis.credit_analysis.get_categories_details?name=${name}`;
+    console.log(apiEndpoint, "apires");
+
     fetch(apiEndpoint, {
-        mode: 'cors',   
+        mode: 'cors',
         headers: {
             'Access-Control-Allow-Origin': '*'
         }
     })
     .then(response => response.json())
     .then(data => {
+        console.log("API Response:", data);
+
         // Find the child content container
         var childContent = content.querySelector(`.child-content[data-category="${category.toLowerCase()}"]`);
         if (!childContent) return;
 
         // Clear existing content
         childContent.innerHTML = '';
+
         // Loop through the data and create child elements
-        data.forEach(child => {
-            var childElement = document.createElement('div');
-            childElement.innerText = child.name; // Customize as needed
-            childContent.appendChild(childElement);
-        });
+        if (data.status === "success" && data.message) {
+            for (const [key, value] of Object.entries(data.message)) {
+                var childElement = document.createElement('div');
+                childElement.innerText = `${key}: ${value}`;
+                childContent.appendChild(childElement);
+            }
+        } else {
+            childContent.innerText = 'No data found';
+        }
     })
     .catch(error => console.error('Error loading children:', error));
 }
