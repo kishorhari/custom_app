@@ -50,42 +50,52 @@ frappe.ui.form.on("Sales Invoice", {
 
 // Add terms and condtion if amount in paid by due date
 frappe.ui.form.on('Sales Invoice', {
-    refresh: function(frm) {
-        if (frm.doc.items && frm.doc.items.length) {
-            let interest_terms = [
-                { days: 30, percent_applicable: 1 },
-                { days: 60, percent_applicable: 2 },
-                { days: 90, percent_applicable: 2.5 }
-            ];
-
-            let items = frm.doc.items.map(item => ({
-                item_code: item.item_code,
-                amount: item.amount
-            }));
-
-            let table_html = generate_interest_table(items, interest_terms);
-
-            // Set the generated table inside the custom HTML field
-            frm.set_value('custom_item_terms', table_html);
-        }
+    tc_name: function(frm) {
+        frm.set_value("custom_item_terms", "");
+        calculate_overdue_interest(frm);
+    },
+    before_save: function(frm) {
+        frm.set_value("custom_item_terms", "");
+        calculate_overdue_interest(frm);
     }
 });
 
+function calculate_overdue_interest(frm) {
+    // Fetch Terms & Conditions
+    frappe.call({
+        method: "frappe.client.get",
+        args: {
+            doctype: "Terms and Conditions",
+            name: frm.doc.tc_name
+        },
+        callback: function(response) {
+            console.log("sdfsdf",response.message.custom_item_terms)
+            if (response.message) {
+                let interest_terms = response.message.custom_item_terms || [];
+                let interest_table = generate_interest_table(frm.doc.items, interest_terms);
+
+                // Append the generated table inside the HTML Editor field
+                let existing_html = frm.doc.custom_item_terms || "";
+                frm.set_value("custom_item_terms", existing_html + "<br>" + interest_table);
+            }
+        }
+    });
+}
+
 // Function to generate the interest table
 function generate_interest_table(items, interest_terms) {
-    if (!interest_terms.length) return "No interest terms defined.";
+    if (!interest_terms.length) return "<p>No interest terms defined.</p>";
 
     let table_html = `
-    <table border="1" cellspacing="0" cellpadding="5" 
-        style="border-collapse: collapse; width: 100%; text-align: center; table-layout: fixed;">
+    <table border='1' cellspacing='0' cellpadding='5' 
+        style="border-collapse: collapse; text-align: center; width: 100%;">
         <thead>
             <tr>
-                <th style="font-weight: bold; width: 20%; white-space: nowrap;">Item</th>
-                <th style="font-weight: bold; width: 20%; white-space: nowrap;">On Due Date Amount</th>`;
+                <th><b>Item</b></th>
+                <th><b>On Due Date Amount</b></th>`;
 
     interest_terms.forEach(term => {
-        table_html += `
-            <th style="font-weight: bold; width: 20%; white-space: nowrap;">After ${term.days} Days <br> (Rate ${term.percent_applicable}%)</th>`;
+        table_html += `<th><b>After ${term.days} Days (Rate ${term.percent_applicable}%)</b></th>`;
     });
 
     table_html += `</tr></thead><tbody>`;
@@ -93,12 +103,12 @@ function generate_interest_table(items, interest_terms) {
     items.forEach(item => {
         let total_amount = item.amount;
         let row_html = `<tr>
-            <td style="text-align: center;">${item.item_code}</td>
-            <td style="text-align: center;">${total_amount.toFixed(2)}</td>`;
+            <td>${item.item_code}</td>
+            <td>${total_amount.toFixed(2)}</td>`;
 
         interest_terms.forEach(term => {
             let interest_amount = (total_amount * (1 + term.percent_applicable / 100)).toFixed(2);
-            row_html += `<td style="text-align: center;">${interest_amount}</td>`;
+            row_html += `<td>${interest_amount}</td>`;
         });
 
         row_html += `</tr>`;
