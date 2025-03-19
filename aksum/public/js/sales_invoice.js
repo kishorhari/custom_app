@@ -88,7 +88,7 @@ function generate_interest_table(items, interest_terms) {
 
     let table_html = `
     <table border='1' cellspacing='0' cellpadding='5' 
-        style="border-collapse: collapse; text-align: center; width: 100%;">
+        style="border-collapse: collapse; text-align: justify; width: 100%; padding: 0px 0px 0px 0px !important;width:100%; white-space: nowrap;font-size: 9.4px;">
         <thead>
             <tr>
                 <th><b>Item</b></th>
