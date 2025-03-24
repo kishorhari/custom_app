@@ -167,6 +167,34 @@ def get_journey(doctype, docname):
 
     return res
 
+@frappe.whitelist()
+def create_job_work(party_type, party):
+    # Fetch the Purchase Invoice document
+    pi_doc = frappe.get_doc("Purchase Invoice", party)
+
+    job_work = frappe.new_doc("Job Work")
+    job_work.purchase_invoice = pi_doc.name
+    job_work.party_type = party_type
+    job_work.party = party
+
+    # Add items from Purchase Invoice to Job Work
+    for item in pi_doc.items:
+        job_work.append("items", {
+            "item_code": item.item_code,
+            "qty": item.qty,
+            "uom": item.uom,
+            "stock_qty": item.stock_qty,
+            "base_rate": item.base_rate,
+            "base_amount": item.base_amount,
+            "stock_qty": item.stock_qty,
+            "rate": item.rate,
+            "amount": item.amount,
+        })
+
+    job_work.insert()
+    frappe.db.commit()
+
+    return job_work.name
 
 class CustomPurchaseInvoice(PurchaseInvoice):
     def before_submit(self):

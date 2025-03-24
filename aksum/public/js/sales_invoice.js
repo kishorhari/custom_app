@@ -46,3 +46,76 @@ frappe.ui.form.on("Sales Invoice", {
         }
     }
 })
+
+
+// Add terms and condtion if amount in paid by due date
+frappe.ui.form.on('Sales Invoice', {
+    tc_name: function(frm) {
+        frm.set_value("custom_item_terms", "");
+        calculate_overdue_interest(frm);
+    },
+    before_save: function(frm) {
+        frm.set_value("custom_item_terms", "");
+        calculate_overdue_interest(frm);
+    }
+});
+
+function calculate_overdue_interest(frm) {
+    // Fetch Terms & Conditions
+    frappe.call({
+        method: "frappe.client.get",
+        args: {
+            doctype: "Terms and Conditions",
+            name: frm.doc.tc_name
+        },
+        callback: function(response) {
+            console.log("sdfsdf",response.message.custom_item_terms)
+            if (response.message) {
+                let interest_terms = response.message.custom_item_terms || [];
+                let interest_table = generate_interest_table(frm.doc.items, interest_terms);
+
+                // Append the generated table inside the HTML Editor field
+                let existing_html = frm.doc.custom_item_terms || "";
+                frm.set_value("custom_item_terms", existing_html + "<br>" + interest_table);
+            }
+        }
+    });
+}
+
+// Function to generate the interest table
+function generate_interest_table(items, interest_terms) {
+    if (!interest_terms.length) return "<p>No interest terms defined.</p>";
+
+    let table_html = `
+    <table border='1' cellspacing='0' cellpadding='5' 
+        style="border-collapse: collapse; text-align: justify; width: 100%; padding: 0px 0px 0px 0px !important;width:100%; white-space: nowrap;font-size: 9.4px;">
+        <thead>
+            <tr>
+                <th><b>Item</b></th>
+                <th><b>On Due Date Amount</b></th>`;
+
+    interest_terms.forEach(term => {
+        table_html += `<th><b>After ${term.days} Days (Rate ${term.percent_applicable}%)</b></th>`;
+    });
+
+    table_html += `</tr></thead><tbody>`;
+
+    items.forEach(item => {
+        let total_amount = item.amount;
+        let row_html = `<tr>
+            <td>${item.item_code}</td>
+            <td>${total_amount.toFixed(2)}</td>`;
+
+        interest_terms.forEach(term => {
+            let interest_amount = (total_amount * (1 + term.percent_applicable / 100)).toFixed(2);
+            row_html += `<td>${interest_amount}</td>`;
+        });
+
+        row_html += `</tr>`;
+        table_html += row_html;
+    });
+
+    table_html += `</tbody></table>`;
+
+    return table_html;
+}
