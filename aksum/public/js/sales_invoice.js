@@ -1,8 +1,8 @@
 frappe.ui.form.on("Sales Invoice", {
 	refresh: function(frm) {
-		// if(!frm.is_new()){
-        //     aksum.utils.dashboard_timeline(frm);
-        // };
+		if(!frm.is_new()){
+            aksum.utils.dashboard_timeline(frm);
+        };
 		if (frm.doc.docstatus == 1 && frm.doc.is_return == 0) {
             frm.add_custom_button(__('Submit POD'), function() {
 				frappe.new_doc('POD', {
