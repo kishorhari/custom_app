@@ -51,12 +51,12 @@ frappe.ui.form.on("Sales Invoice", {
 // Add terms and condtion if amount in paid by due date
 frappe.ui.form.on('Sales Invoice', {
     tc_name: function(frm) {
-        // frm.set_value("custom_item_terms", "");
-        // calculate_overdue_interest(frm);
+        frm.set_value("custom_item_terms", "");
+        calculate_overdue_interest(frm);
     },
     before_save: function(frm) {
-        // frm.set_value("custom_item_terms", "");
-        // calculate_overdue_interest(frm);
+        frm.set_value("custom_item_terms", "");
+        calculate_overdue_interest(frm);
     }
 });
 
@@ -69,9 +69,9 @@ function calculate_overdue_interest(frm) {
             name: frm.doc.tc_name
         },
         callback: function(response) {
-            console.log("sdfsdf",response.message.custom_item_terms)
+            console.log("sdfsdf",response.message.item_terms)
             if (response.message) {
-                let interest_terms = response.message.custom_item_terms || [];
+                let interest_terms = response.message.item_terms || [];
                 let interest_table = generate_interest_table(frm.doc.items, interest_terms);
 
                 // Append the generated table inside the HTML Editor field
