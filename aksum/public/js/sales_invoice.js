@@ -50,15 +50,14 @@ frappe.ui.form.on("Sales Invoice", {
 
 // Add terms and condtion if amount in paid by due date
 frappe.ui.form.on('Sales Invoice', {
-    tc_name: function(frm) {
-        frm.set_value("custom_item_terms", "");
-        calculate_overdue_interest(frm);
-    },
     before_save: function(frm) {
-        frm.set_value("custom_item_terms", "");
-        calculate_overdue_interest(frm);
+        if (frm.is_new() && frm.doc.tc_name) {
+            frm.set_value("custom_item_terms", "");
+            calculate_overdue_interest(frm);
+        }
     }
 });
+
 
 function calculate_overdue_interest(frm) {
     // Fetch Terms & Conditions
