@@ -69,9 +69,9 @@ function calculate_overdue_interest(frm) {
             name: frm.doc.tc_name
         },
         callback: function(response) {
-            console.log("sdfsdf",response.message.custom_item_terms)
+            console.log("sdfsdf",response.message.item_terms)
             if (response.message) {
-                let interest_terms = response.message.custom_item_terms || [];
+                let interest_terms = response.message.item_terms || [];
                 let interest_table = generate_interest_table(frm.doc.items, interest_terms);
 
                 // Append the generated table inside the HTML Editor field
