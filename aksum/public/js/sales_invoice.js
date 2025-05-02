@@ -81,40 +81,56 @@ function calculate_overdue_interest(frm) {
     });
 }
 
-// Function to generate the interest table
 function generate_interest_table(items, interest_terms) {
     if (!interest_terms.length) return "<p>No interest terms defined.</p>";
 
     let table_html = `
     <table border='1' cellspacing='0' cellpadding='5' 
-        style="border-collapse: collapse; text-align: justify; width: 100%; padding: 0px 0px 0px 0px !important;width:100%; white-space: nowrap;font-size: 9.4px;">
+        style="border-collapse: collapse; text-align: justify; width: 100%; padding: 0px !important; white-space: nowrap; font-size: 9.4px;">
         <thead>
             <tr>
                 <th><b>Item</b></th>
                 <th><b>On Due Date Amount</b></th>`;
 
     interest_terms.forEach(term => {
-        table_html += `<th><b>After ${term.days} Days (Rate ${term.percent_applicable}%)</b></th>`;
+        table_html += `<th><b>After ${term.days} Days</b></th>`;
     });
 
     table_html += `</tr></thead><tbody>`;
 
+    // Initialize totals
+    let total_due_amount = 0;
+    let interest_totals = Array(interest_terms.length).fill(0);
+
     items.forEach(item => {
         let total_amount = item.amount;
+        total_due_amount += total_amount;
+
         let row_html = `<tr>
             <td>${item.item_code}</td>
             <td>${total_amount.toFixed(2)}</td>`;
 
-        interest_terms.forEach(term => {
-            let interest_amount = (total_amount * (1 + term.percent_applicable / 100)).toFixed(2);
-            row_html += `<td>${interest_amount}</td>`;
+        interest_terms.forEach((term, index) => {
+            let interest_amount = total_amount * (1 + term.percent_applicable / 100);
+            interest_totals[index] += interest_amount;
+            row_html += `<td>${interest_amount.toFixed(2)}</td>`;
         });
 
         row_html += `</tr>`;
         table_html += row_html;
     });
 
-    table_html += `</tbody></table>`;
+    // Add total row
+    table_html += `<tr>
+        <td><b>Total</b></td>
+        <td><b>${total_due_amount.toFixed(2)}</b></td>`;
 
+    interest_totals.forEach(total => {
+        table_html += `<td><b>${total.toFixed(2)}</b></td>`;
+    });
+
+    table_html += `</tr>`;
+
+    table_html += `</tbody></table>`;
     return table_html;
 }
