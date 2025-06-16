@@ -12,14 +12,16 @@
   {
    "fieldname": "zone",
    "fieldtype": "Link",
+   "in_list_view": 1,
    "label": "Zone",
-   "options": "Zone"
+   "options": "Zone",
+   "search_index": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-06-16 14:55:24.790244",
+ "modified": "2025-06-16 15:25:30.164338",
  "modified_by": "Administrator",
  "module": "aksum",
  "name": "Zone Child",
