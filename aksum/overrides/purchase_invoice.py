@@ -201,6 +201,23 @@ class CustomPurchaseInvoice(PurchaseInvoice):
         if not get_attachments("Purchase Invoice", self.name):
             frappe.throw("Please attach relevant document before submitting.")
         frappe.get_doc("Assignment Rule", "Purchase Invoice").do_assignment(doc=self.as_dict())
+        
+    def before_insert(self):
+        # Duplicate Bill No. check at the time of creation (insert only)
+        if self.bill_no and self.supplier:
+            duplicate = frappe.db.exists(
+                "Purchase Invoice",
+                {
+                    "bill_no": self.bill_no,
+                    "supplier": self.supplier,
+                    "docstatus": ["!=", 2],
+                }
+            )
+            if duplicate:
+                frappe.throw(
+                    f"Duplicate Bill No.: '{self.bill_no}' already exists for Supplier '{self.supplier}' in Purchase Invoice {duplicate}.",
+                    frappe.DuplicateEntryError,
+                )
 
     def get_firebase_recipients(self):
         recipients = []
