@@ -6,7 +6,7 @@ frappe.ui.form.on("Sales Order", {
     }
 })
 
-erpnext.selling.CSalesOrderController = erpnext.selling.SalesOrderController.extend({
+erpnext.selling.SalesOrderController = erpnext.selling.SalesOrderController.extend({
     make_purchase_order: function () {
         frappe.call({
             method: "aksum.overrides.sales_order.get_linked_sq",
@@ -75,4 +75,4 @@ erpnext.selling.CSalesOrderController = erpnext.selling.SalesOrderController.ext
     },
 })
 
-$.extend(cur_frm.cscript, new erpnext.selling.CSalesOrderController({ frm: cur_frm }));
+$.extend(cur_frm.cscript, new erpnext.selling.SalesOrderController({ frm: cur_frm }));
