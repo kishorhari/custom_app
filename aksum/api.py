@@ -2,7 +2,8 @@
 # License: MIT. See LICENSE
 
 from __future__ import unicode_literals
-from PyPDF2 import PdfFileWriter
+# from PyPDF2 import PdfFileWriter
+from pypdf import PdfWriter
 import json
 from frappe import _, is_whitelisted
 import requests
