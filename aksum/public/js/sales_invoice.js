@@ -134,3 +134,23 @@ function generate_interest_table(items, interest_terms) {
     table_html += `</tbody></table>`;
     return table_html;
 }
+
+// Fetch due date from Payment Terms
+frappe.ui.form.on('Sales Invoice', {
+    onload: function(frm) {
+        console.log("line no 141")
+        // Set default due_date as today's date (only on new)
+        if (frm.is_new() && !frm.doc.due_date) {
+            console.log("here i am")
+            frm.set_value('due_date', frappe.datetime.get_today());
+        }
+    },
+
+    validate: function(frm) {
+        // If Payment Terms exist, update due_date from first payment_schedule
+        if (frm.doc.payment_schedule && frm.doc.payment_schedule.length > 0) {
+            frm.set_value('due_date', frm.doc.payment_schedule[0].due_date);
+        }
+    }
+});
+
