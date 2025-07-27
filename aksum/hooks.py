@@ -128,6 +128,7 @@ permission_query_conditions = {
 # Override standard doctype classes
 
 override_doctype_class = {
+    "GST Settings": "aksum.overrides.gst_settings.CustomGSTSettings",
 	"Quotation": "aksum.overrides.quotation.CustomQuotation",
     "Sales Order": "aksum.overrides.sales_order.CustomSalesOrder",
     "Purchase Invoice": "aksum.overrides.purchase_invoice.CustomPurchaseInvoice",
