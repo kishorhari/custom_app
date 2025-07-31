@@ -1,7 +1,11 @@
+import base64
+import qrcode
 import frappe
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 from frappe.desk.form.load import get_attachments
 from .notification import get_device_id
+from frappe.utils.file_manager import save_file
+from frappe.utils import now
 
 
 def get_permission_query_conditions(user):
@@ -112,3 +116,35 @@ class CustomSalesInvoice(SalesInvoice):
         if self.customer:
             recipients.append(get_device_id("Customer", self.customer))
         return recipients
+
+
+# QR-Code functionalify attached and save into the ERP
+def attach_qr_code_to_invoice(sales_invoice_name, signed_qr_code):
+    try:
+        # Step 1: Generate QR Code
+        qr = qrcode.QRCode(version=1, box_size=10, border=5)
+        qr.add_data(signed_qr_code)
+        qr.make(fit=True)
+
+        img = qr.make_image(fill='black', back_color='white')
+
+        file_path = f"/tmp/{sales_invoice_name}.png"
+        img.save(file_path)
+        with open(file_path, "rb") as f:
+            file_content = f.read()
+
+        file_doc = save_file(
+            fname=f"{sales_invoice_name}.png",
+            content=file_content,
+            dt="Sales Invoice",
+            dn=sales_invoice_name,
+            folder="Home/Attachments",
+            is_private=0
+        )
+        frappe.db.set_value("Sales Invoice", sales_invoice_name, "qrcode_image", file_doc.file_url)
+
+        return f"QR Code successfully attached to {sales_invoice_name}"
+
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), "QR Code Attachment Error")
+        return f"Failed to attach QR Code: {str(e)}"
