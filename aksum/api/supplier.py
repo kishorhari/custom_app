@@ -1,78 +1,60 @@
 import frappe
 from frappe import _
+from frappe.utils.response import build_response
+from werkzeug.wrappers import Response
+import json
 
 @frappe.whitelist(allow_guest=False)
 def get_suppliers():
     try:
+        # Check if user has correct role
         if not frappe.session.user or frappe.session.user == "Guest":
             frappe.throw(_("Unauthorized"), frappe.PermissionError)
 
-        suppliers = frappe.get_all(
+        # Fetch suppliers
+        suppliers = frappe.db.get_all(
             "Supplier",
-            filters={
-                "supplier_group": ["!=", "Service"],
-                "disabled": 0,
-                },
+            filters={"supplier_group": ["!=", "Service"]},
             fields=[
-                "name",
+                "name as supplier_name",
                 "supplier_type",
                 "gst_category",
                 "gstin",
-                "supplier_primary_contact"
+                "supplier_primary_contact",
+                "mobile_no",
+                "email_id"
             ]
         )
 
-        enriched_data = []
+        enriched_suppliers = []
 
         for s in suppliers:
-            contact_name = mobile = email = ""
-
-            if s.supplier_primary_contact:
-                contact = frappe.db.get_value(
-                    "Contact",
-                    s.supplier_primary_contact,
-                    ["name", "mobile_no", "email_id"],
-                    as_dict=True
-                )
-                if contact:
-                    contact_name = contact.name
-                    mobile = contact.mobile_no
-                    email = contact.email_id
-
-            # Get Product Category from "Product Category Child"
-            category_list = frappe.get_all(
+            # Get category from Product Category Child
+            category_entries = frappe.get_all(
                 "Product Category",
-                filters={"parent": s.name, "parentfield": "category"},
+                filters={"parent": s["supplier_name"], "parentfield": "category"},
                 fields=["item_group"]
             )
-            category_values = [d.item_group for d in category_list]
+            category_list = [d.item_group for d in category_entries]
 
-            # Get Zone from "Zone Child"
-            zone_list = frappe.get_all(
+            # Get zone from Zone Child
+            zone_entries = frappe.get_all(
                 "Zone Child",
-                filters={"parent": s.name, "parentfield": "zone"},
+                filters={"parent": s["supplier_name"], "parentfield": "zone"},
                 fields=["zone"]
             )
-            zone_values = [d.zone for d in zone_list]
+            zone_list = [d.zone for d in zone_entries]
 
-            enriched_data.append({
-                "supplier_name": s.name,
-                "supplier_type": s.supplier_type,
-                "gst_category": s.gst_category,
-                "gstin": s.gstin,
-                "supplier_primary_contact": s.supplier_primary_contact,
-                "contact_name": contact_name,
-                "mobile_no": mobile,
-                "email_id": email,
-                "category": category_values,
-                "zone": zone_values
-            })
+            s["category"] = category_list
+            s["zone"] = zone_list
+
+            enriched_suppliers.append(s)
 
         return {
             "status": "success",
             "code": 200,
             "message": "Suppliers fetched successfully.",
-            "data": enriched_data
+            "data": enriched_suppliers
         }
 
     except frappe.PermissionError:
