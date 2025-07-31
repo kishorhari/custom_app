@@ -13,6 +13,7 @@ def get_customers():
 
         customers = frappe.db.get_all(
             "Customer",
+            filters={"disabled":0},
             fields=[
                 "name as customer_name",
                 "customer_type",
